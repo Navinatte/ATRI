@@ -1,0 +1,39 @@
+[
+  {
+    "name": "OpenCode Go (本地代理)",
+    "vendor": "customendpoint",
+    "apiKey": "${input:opencodeGoApiKey}",
+    "apiType": "chat-completions",
+    "models": [
+      {
+        "id": "deepseek-v4.1-flash",
+        "name": "DeepSeek V4.1 Flash",
+        "url": "http://127.0.0.1:3002/v1/chat/completions",
+        "toolCalling": true,
+        "vision": true,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 65536
+      },
+      {
+        "id": "kimi-k3",
+        "name": "Kimi K3",
+        "url": "http://127.0.0.1:3002/v1/chat/completions",
+        "toolCalling": true,
+        "vision": true,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 65536
+      },
+      {
+        "id": "gpt-6-luna",
+        "name": "GPT-6 Luna (Responses)",
+        "url": "http://127.0.0.1:3002/v1/responses",
+        "apiType": "responses",
+        "statefulResponses": false,
+        "toolCalling": true,
+        "vision": true,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 65536
+      }
+    ]
+  }
+]

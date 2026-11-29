@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="refresh" content="5">
+<title>Token 消耗看板</title>
+<style>
+  :root {
+    --primary: #89C2FF;
+    --primary-deep: #5da0e6;
+    --canvas: #E6F7FF;
+    --surface: #ffffff;
+    --border: #c5d9ed;
+    --text: #2c3e50;
+    --text-muted: rgba(44, 62, 80, 0.55);
+    --cached: #5da0e6;
+    --uncached: #e08a5d;
+    --output: #4caf8e;
+    --cost: #d4843e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--canvas);
+    color: var(--text);
+    padding: 24px 20px;
+    line-height: 1.5;
+  }
+  .header {
+    margin-bottom: 32px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header h1::before {
+    content: "";
+    width: 6px;
+    height: 28px;
+    background: var(--primary);
+    border-radius: 3px;
+  }
+  .header .meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  /* 顶部汇总卡片组 */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(137, 194, 255, 0.12);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(137, 194, 255, 0.25);
+  }
+  .card .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .card .value {
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .card .unit {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+  .card.cached .value { color: var(--cached); }
+  .card.uncached .value { color: var(--uncached); }
+  .card.output .value { color: var(--output); }
+  .card.total .value { color: var(--primary-deep); }
+  .card.cost .value { color: var(--cost); }
+  .card .note {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    white-space: nowrap;
+  }
+  /* 区块标题 */
+  .section-title {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+  /* 表格 */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    box-shadow: 0 1px 3px rgba(137, 194, 255, 0.12);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 14px;
+  }
+  thead th {
+    background: rgba(137, 194, 255, 0.12);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid rgba(197, 217, 237, 0.5); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(230, 247, 255, 0.6); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .model-name { font-weight: 500; }
+  .ts { color: var(--text-muted); font-size: 12px; }
+  .cached { color: var(--cached); }
+  .uncached { color: var(--uncached); }
+  .output { color: var(--output); }
+  .total { color: var(--primary-deep); font-weight: 600; }
+  .cost { color: var(--cost); font-weight: 600; }
+  .empty { text-align: center; color: var(--text-muted); padding: 32px; }
+  /* 标签 */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    font-size: 10px;
+    background: rgba(137, 194, 255, 0.15);
+    color: var(--primary-deep);
+  }
+  .footer {
+    text-align: center;
+    font-size: 10px;
+    color: rgba(44, 62, 80, 0.3);
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Token 消耗看板</h1>
+    <div class="meta">
+      首次统计于 2026/11/6 11:49:25 ·
+      累计 <span class="badge">4,476 次请求</span> ·
+      上游密钥累计消费 <span class="badge">$174.65</span> ·
+      数据跨重启累计 · 页面每 5 秒自动刷新
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card cached">
+      <div class="label">命中缓存 (Cached)</div>
+      <div class="value">170,323,217<span class="unit">tokens</span></div>
+    </div>
+    <div class="card uncached">
+      <div class="label">未命中缓存 (Uncached)</div>
+      <div class="value">131,149,663<span class="unit">tokens</span></div>
+    </div>
+    <div class="card output">
+      <div class="label">输出 (Output)</div>
+      <div class="value">2,722,289<span class="unit">tokens</span></div>
+    </div>
+    <div class="card total">
+      <div class="label">总计 (含输入输出)</div>
+      <div class="value">304,195,169<span class="unit">tokens</span></div>
+    </div>
+    <div class="card">
+      <div class="label">缓存命中率</div>
+      <div class="value">56.5<span class="unit">%</span></div>
+    </div>
+    <div class="card cost">
+      <div class="label">累计费用 (USD)</div>
+      <div class="value">$91.49</div>
+      <div class="note">上游实报 $55.75 · 本地估算 $35.75</div>
+    </div>
+  </div>
+
+  <div class="section-title">各模型消耗</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>模型</th>
+          <th class="num">请求数</th>
+          <th class="num">命中缓存</th>
+          <th class="num">未命中</th>
+          <th class="num">输出</th>
+          <th class="num">合计</th>
+          <th class="num">费用</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="model-name">deepseek-flash</td>
+          <td class="num">2,176</td>
+          <td class="num cached">135,677,694</td>
+          <td class="num uncached">34,319,308</td>
+          <td class="num output">675,191</td>
+          <td class="num total">170,672,193</td>
+          <td class="num cost" title="上游实报 $1.57 · 本地估算 $4.75">$6.32</td>
+        </tr>
+        <tr>
+          <td class="model-name">glm-5.3-flashx</td>
+          <td class="num">1,707</td>
+          <td class="num cached">21,812,224</td>
+          <td class="num uncached">83,661,961</td>
+          <td class="num output">1,721,155</td>
+          <td class="num total">107,195,340</td>
+          <td class="num cost" title="上游实报 $23.71 · 本地估算 $5.56">$29.27</td>
+        </tr>
+        <tr>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num">297</td>
+          <td class="num cached">6,169,343</td>
+          <td class="num uncached">6,592,813</td>
+          <td class="num output">191,313</td>
+          <td class="num total">12,953,469</td>
+          <td class="num cost" title="上游实报 $0.9082 · 本地估算 $25.16">$26.06</td>
+        </tr>
+        <tr>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num">149</td>
+          <td class="num cached">3,500,846</td>
+          <td class="num uncached">4,084,580</td>
+          <td class="num output">77,390</td>
+          <td class="num total">7,662,816</td>
+          <td class="num cost" title="上游实报 $18.74 · 本地估算 $0.2817">$19.03</td>
+        </tr>
+        <tr>
+          <td class="model-name">gemini-4-argon</td>
+          <td class="num">121</td>
+          <td class="num cached">2,665,287</td>
+          <td class="num uncached">1,556,717</td>
+          <td class="num output">32,713</td>
+          <td class="num total">4,254,717</td>
+          <td class="num cost" title="上游实报 $3.69 · 本地估算 $0.000122">$3.69</td>
+        </tr>
+        <tr>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num">15</td>
+          <td class="num cached">396,576</td>
+          <td class="num uncached">598,474</td>
+          <td class="num output">17,711</td>
+          <td class="num total">1,012,761</td>
+          <td class="num cost" title="上游实报 $6.35 · 本地估算 $0.000000">$6.35</td>
+        </tr>
+        <tr>
+          <td class="model-name">claude-sonnet-5-5</td>
+          <td class="num">6</td>
+          <td class="num cached">101,247</td>
+          <td class="num uncached">335,313</td>
+          <td class="num output">6,687</td>
+          <td class="num total">443,247</td>
+          <td class="num cost" title="上游实报 $0.7737 · 本地估算 $0.000000">$0.7737</td>
+        </tr>
+        <tr>
+          <td class="model-name">claude-haiku-5-5</td>
+          <td class="num">2</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">468</td>
+          <td class="num output">113</td>
+          <td class="num total">581</td>
+          <td class="num cost" title="上游实报 $0.000103 · 本地估算 $0.000000">$0.000103</td>
+        </tr>
+        <tr>
+          <td class="model-name">gpt-6-luna</td>
+          <td class="num">3</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">29</td>
+          <td class="num output">16</td>
+          <td class="num total">45</td>
+          <td class="num cost" title="上游实报 $0.000011 · 本地估算 $0.000004">$0.000015</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">最近请求明细</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>时间</th>
+          <th>模型</th>
+          <th class="num">命中缓存</th>
+          <th class="num">未命中</th>
+          <th class="num">输出</th>
+          <th class="num">费用</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="ts">19:46:44</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">49,201</td>
+          <td class="num output">177</td>
+          <td class="num cost" title="上游实报">$0.4989</td>
+        </tr>
+        <tr>
+          <td class="ts">05:51:48</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">143,965</td>
+          <td class="num uncached">12,470</td>
+          <td class="num output">4,096</td>
+          <td class="num cost" title="上游实报">$0.3173</td>
+        </tr>
+        <tr>
+          <td class="ts">05:50:55</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">28,334</td>
+          <td class="num output">174</td>
+          <td class="num cost" title="上游实报">$0.2342</td>
+        </tr>
+        <tr>
+          <td class="ts">05:50:54</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">22,405</td>
+          <td class="num output">93</td>
+          <td class="num cost" title="上游实报">$0.1836</td>
+        </tr>
+        <tr>
+          <td class="ts">05:50:54</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">22,409</td>
+          <td class="num output">100</td>
+          <td class="num cost" title="上游实报">$0.1839</td>
+        </tr>
+        <tr>
+          <td class="ts">05:50:49</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">49,142</td>
+          <td class="num uncached">97,608</td>
+          <td class="num output">3,967</td>
+          <td class="num cost" title="上游实报">$1.14</td>
+        </tr>
+        <tr>
+          <td class="ts">05:50:03</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">27,392</td>
+          <td class="num output">184</td>
+          <td class="num cost" title="上游实报">$0.2271</td>
+        </tr>
+        <tr>
+          <td class="ts">05:49:57</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">133,474</td>
+          <td class="num uncached">10,493</td>
+          <td class="num output">3,325</td>
+          <td class="num cost" title="上游实报">$0.2646</td>
+        </tr>
+        <tr>
+          <td class="ts">05:49:20</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">21,347</td>
+          <td class="num output">97</td>
+          <td class="num cost" title="上游实报">$0.1753</td>
+        </tr>
+        <tr>
+          <td class="ts">05:49:20</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">21,349</td>
+          <td class="num output">89</td>
+          <td class="num cost" title="上游实报">$0.1749</td>
+        </tr>
+        <tr>
+          <td class="ts">05:49:20</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">21,343</td>
+          <td class="num output">89</td>
+          <td class="num cost" title="上游实报">$0.1749</td>
+        </tr>
+        <tr>
+          <td class="ts">05:49:16</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">49,142</td>
+          <td class="num uncached">84,334</td>
+          <td class="num output">2,951</td>
+          <td class="num cost" title="上游实报">$0.9712</td>
+        </tr>
+        <tr>
+          <td class="ts">05:48:41</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">26,012</td>
+          <td class="num output">113</td>
+          <td class="num cost" title="上游实报">$0.2186</td>
+        </tr>
+        <tr>
+          <td class="ts">05:48:38</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">26,195</td>
+          <td class="num output">163</td>
+          <td class="num cost" title="上游实报">$0.2220</td>
+        </tr>
+        <tr>
+          <td class="ts">05:48:34</td>
+          <td class="model-name">claude-fable-5-2</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">127,582</td>
+          <td class="num output">2,093</td>
+          <td class="num cost" title="上游实报">$1.36</td>
+        </tr>
+        <tr>
+          <td class="ts">05:46:27</td>
+          <td class="model-name">claude-sonnet-5-5</td>
+          <td class="num cached">49,134</td>
+          <td class="num uncached">79,720</td>
+          <td class="num output">4,096</td>
+          <td class="num cost" title="上游实报">$0.2053</td>
+        </tr>
+        <tr>
+          <td class="ts">05:45:48</td>
+          <td class="model-name">claude-sonnet-5-5</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">23,262</td>
+          <td class="num output">31</td>
+          <td class="num cost" title="上游实报">$0.0471</td>
+        </tr>
+        <tr>
+          <td class="ts">05:45:46</td>
+          <td class="model-name">claude-sonnet-5-5</td>
+          <td class="num cached">49,134</td>
+          <td class="num uncached">79,042</td>
+          <td class="num output">347</td>
+          <td class="num cost" title="上游实报">$0.1665</td>
+        </tr>
+        <tr>
+          <td class="ts">05:45:39</td>
+          <td class="model-name">claude-sonnet-5-5</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">25,693</td>
+          <td class="num output">35</td>
+          <td class="num cost" title="上游实报">$0.0532</td>
+        </tr>
+        <tr>
+          <td class="ts">05:45:36</td>
+          <td class="model-name">claude-sonnet-5-5</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">127,586</td>
+          <td class="num output">2,162</td>
+          <td class="num cost" title="上游实报">$0.3014</td>
+        </tr>
+        <tr>
+          <td class="ts">05:43:56</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">49,107</td>
+          <td class="num uncached">78,341</td>
+          <td class="num output">4,096</td>
+          <td class="num cost" title="上游实报">$0.4051</td>
+        </tr>
+        <tr>
+          <td class="ts">05:43:09</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">22,183</td>
+          <td class="num output">26</td>
+          <td class="num cost" title="上游实报">$0.0898</td>
+        </tr>
+        <tr>
+          <td class="ts">05:43:05</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">49,107</td>
+          <td class="num uncached">78,102</td>
+          <td class="num output">544</td>
+          <td class="num cost" title="上游实报">$0.3331</td>
+        </tr>
+        <tr>
+          <td class="ts">05:42:54</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">25,163</td>
+          <td class="num output">91</td>
+          <td class="num cost" title="上游实报">$0.1276</td>
+        </tr>
+        <tr>
+          <td class="ts">05:42:51</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">49,107</td>
+          <td class="num uncached">75,795</td>
+          <td class="num output">415</td>
+          <td class="num cost" title="上游实报">$0.3213</td>
+        </tr>
+        <tr>
+          <td class="ts">05:42:37</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">21,300</td>
+          <td class="num output">30</td>
+          <td class="num cost" title="上游实报">$0.0864</td>
+        </tr>
+        <tr>
+          <td class="ts">05:42:34</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">49,107</td>
+          <td class="num uncached">75,119</td>
+          <td class="num output">750</td>
+          <td class="num cost" title="上游实报">$0.3253</td>
+        </tr>
+        <tr>
+          <td class="ts">05:42:22</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">2,979</td>
+          <td class="num uncached">21,663</td>
+          <td class="num output">29</td>
+          <td class="num cost" title="上游实报">$0.0878</td>
+        </tr>
+        <tr>
+          <td class="ts">05:42:18</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">49,107</td>
+          <td class="num uncached">73,711</td>
+          <td class="num output">545</td>
+          <td class="num cost" title="上游实报">$0.3156</td>
+        </tr>
+        <tr>
+          <td class="ts">05:42:06</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">24,795</td>
+          <td class="num output">26</td>
+          <td class="num cost" title="上游实报">$0.1027</td>
+        </tr>
+        <tr>
+          <td class="ts">05:42:02</td>
+          <td class="model-name">claude-opus-5-5</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">122,199</td>
+          <td class="num output">476</td>
+          <td class="num cost" title="上游实报">$0.5474</td>
+        </tr>
+        <tr>
+          <td class="ts">05:41:42</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">40,960</td>
+          <td class="num uncached">29,674</td>
+          <td class="num output">126</td>
+          <td class="num cost" title="上游实报">$0.0688</td>
+        </tr>
+        <tr>
+          <td class="ts">05:38:35</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">33,536</td>
+          <td class="num uncached">43,167</td>
+          <td class="num output">136</td>
+          <td class="num cost" title="上游实报">$0.0944</td>
+        </tr>
+        <tr>
+          <td class="ts">05:38:26</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">5,632</td>
+          <td class="num uncached">12,267</td>
+          <td class="num output">196</td>
+          <td class="num cost" title="上游实报">$0.0276</td>
+        </tr>
+        <tr>
+          <td class="ts">05:38:23</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">5,632</td>
+          <td class="num uncached">12,267</td>
+          <td class="num output">283</td>
+          <td class="num cost" title="上游实报">$0.0285</td>
+        </tr>
+        <tr>
+          <td class="ts">05:38:08</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">76,288</td>
+          <td class="num uncached">220</td>
+          <td class="num output">142</td>
+          <td class="num cost" title="上游实报">$0.0171</td>
+        </tr>
+        <tr>
+          <td class="ts">05:38:03</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">17,777</td>
+          <td class="num output">310</td>
+          <td class="num cost" title="上游实报">$0.0387</td>
+        </tr>
+        <tr>
+          <td class="ts">05:37:54</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">76,032</td>
+          <td class="num uncached">274</td>
+          <td class="num output">151</td>
+          <td class="num cost" title="上游实报">$0.0173</td>
+        </tr>
+        <tr>
+          <td class="ts">05:37:47</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">17,920</td>
+          <td class="num uncached">132</td>
+          <td class="num output">272</td>
+          <td class="num cost" title="上游实报">$0.006568</td>
+        </tr>
+        <tr>
+          <td class="ts">05:37:40</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">5,632</td>
+          <td class="num uncached">12,420</td>
+          <td class="num output">227</td>
+          <td class="num cost" title="上游实报">$0.0282</td>
+        </tr>
+        <tr>
+          <td class="ts">05:37:29</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">75,520</td>
+          <td class="num uncached">536</td>
+          <td class="num output">199</td>
+          <td class="num cost" title="上游实报">$0.0182</td>
+        </tr>
+        <tr>
+          <td class="ts">05:37:23</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">5,632</td>
+          <td class="num uncached">12,104</td>
+          <td class="num output">199</td>
+          <td class="num cost" title="上游实报">$0.0273</td>
+        </tr>
+        <tr>
+          <td class="ts">05:37:15</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">74,496</td>
+          <td class="num uncached">1,232</td>
+          <td class="num output">277</td>
+          <td class="num cost" title="上游实报">$0.0201</td>
+        </tr>
+        <tr>
+          <td class="ts">05:37:07</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">5,632</td>
+          <td class="num uncached">8,907</td>
+          <td class="num output">133</td>
+          <td class="num cost" title="上游实报">$0.0203</td>
+        </tr>
+        <tr>
+          <td class="ts">05:37:01</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">75,008</td>
+          <td class="num uncached">402</td>
+          <td class="num output">113</td>
+          <td class="num cost" title="上游实报">$0.0169</td>
+        </tr>
+        <tr>
+          <td class="ts">05:36:56</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">5,120</td>
+          <td class="num uncached">12,627</td>
+          <td class="num output">336</td>
+          <td class="num cost" title="上游实报">$0.0296</td>
+        </tr>
+        <tr>
+          <td class="ts">05:36:47</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">5,120</td>
+          <td class="num uncached">12,627</td>
+          <td class="num output">266</td>
+          <td class="num cost" title="上游实报">$0.0289</td>
+        </tr>
+        <tr>
+          <td class="ts">05:36:34</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">70,656</td>
+          <td class="num uncached">4,364</td>
+          <td class="num output">339</td>
+          <td class="num cost" title="上游实报">$0.0262</td>
+        </tr>
+        <tr>
+          <td class="ts">05:33:52</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">71,168</td>
+          <td class="num uncached">3,476</td>
+          <td class="num output">167</td>
+          <td class="num cost" title="上游实报">$0.0229</td>
+        </tr>
+        <tr>
+          <td class="ts">05:33:42</td>
+          <td class="model-name">kimi-k3.1-pro</td>
+          <td class="num cached">0</td>
+          <td class="num uncached">18,612</td>
+          <td class="num output">188</td>
+          <td class="num cost" title="上游实报">$0.0391</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="footer">LiteLLM 参数兼容代理 · Token 实时统计</div>
+</body>
+</html>

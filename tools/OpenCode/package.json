@@ -1,0 +1,14 @@
+{
+  "name": "opencode-session-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "为 VS Code Copilot 的 OpenCode Go 请求补齐 x-opencode-session",
+  "main": "opencode-session-proxy.js",
+  "scripts": {
+    "start": "node opencode-session-proxy.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

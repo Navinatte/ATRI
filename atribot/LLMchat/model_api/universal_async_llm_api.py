@@ -6,7 +6,7 @@ import aiohttp
 from aiohttp.resolver import AsyncResolver
 
 from atribot.LLMchat.model_api.llm_types import ChatCompletionChunk
-from atribot.LLMchat.model_api.model_api_basics import model_api_basics
+from atribot.LLMchat.model_api.model_api_basics import model_api_basics, sanitize_payload
 from atribot.LLMchat.model_api.stream_processor import StreamProcessor
 
 
@@ -70,6 +70,7 @@ class universal_ai_api(model_api_basics,StreamProcessor):
     async def _client_post(self,data:Dict)->Dict:
         max_retries = 3
         retry_delay = 0.5
+        data = sanitize_payload(data)
         for attempt in range(max_retries):
             try:
                 async with self.client.post(
@@ -116,7 +117,8 @@ class universal_ai_api(model_api_basics,StreamProcessor):
         """
         max_retries = 3
         retry_delay = 0.5
-        
+        data = sanitize_payload(data)
+
         for attempt in range(max_retries):
             has_yielded = False
             

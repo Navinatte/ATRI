@@ -6,6 +6,7 @@ from typing import AsyncGenerator, Dict, List
 import aiohttp
 from aiohttp.resolver import AsyncResolver
 
+from atribot.LLMchat.model_api.model_api_basics import sanitize_payload
 from atribot.LLMchat.model_api.universal_async_llm_api import universal_ai_api
 
 
@@ -27,6 +28,7 @@ class ai_api_account_pool(universal_ai_api):
     async def _client_post(self,data:dict)->dict:
         max_retries = 3
         retry_delay = 0.5
+        data = sanitize_payload(data)
         for attempt in range(max_retries):
             try:
                 
@@ -97,6 +99,7 @@ class ai_api_account_pool(universal_ai_api):
         """
         max_retries = 3
         retry_delay = 0.5
+        data = sanitize_payload(data)
         
         for attempt in range(max_retries):
             has_yielded = False

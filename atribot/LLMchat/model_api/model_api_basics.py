@@ -6,6 +6,49 @@ from atribot.core.service_container import container
 from atribot.LLMchat.model_api.llm_types import ChatCompletion, ChatCompletionChunk
 
 
+def strip_unsupported_message_names(messages: list | None) -> list | None:
+    """移除消息顶层的 ``name`` 字段
+
+    Google Gemini 的原生 contents 只有 user/model 两种角色，不存在"具名参与者"。
+    OpenAI 兼容层遇到 ``messages[i].name`` 会直接返回 400:
+        {"message": "messages[76].name: google cannot preserve named
+                     conversation participants"}
+    OpenAI 规范中工具消息的 ``name`` 本就是可选的，结果匹配依赖 ``tool_call_id``，
+    因此直接丢弃即可；其余字段（tool_calls、tool_call_id、reasoning_content 等）原样保留。
+
+    Args:
+        messages (list | None): OpenAI 格式的消息列表
+
+    Returns:
+        list | None: 去掉 ``name`` 后的消息列表；无需修改时返回原对象
+    """
+    if not isinstance(messages, list):
+        return messages
+
+    changed = False
+    result = []
+    for msg in messages:
+        if isinstance(msg, dict) and "name" in msg:
+            msg = {k: v for k, v in msg.items() if k != "name"}
+            changed = True
+        result.append(msg)
+    return result if changed else messages
+
+
+def sanitize_payload(data: dict) -> dict:
+    """清洗请求体，抹掉不被上游兼容层支持的字段
+
+    Args:
+        data (dict): 请求体
+
+    Returns:
+        dict: 清洗后的请求体（原地更新，返回同一对象）
+    """
+    if isinstance(data, dict) and "messages" in data:
+        data["messages"] = strip_unsupported_message_names(data["messages"])
+    return data
+
+
 class model_api_basics(ABC):
     """LLM api 基类"""
     

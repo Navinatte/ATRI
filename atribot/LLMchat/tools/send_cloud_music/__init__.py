@@ -13,7 +13,8 @@ tool_json = {
             "type": "string",
             "description": "歌曲名称",
         }
-    }
+    },
+    "required": ["name"]
 }
 
 

@@ -22,7 +22,8 @@ tool_json = {
             "description": "语速,取值范围0.9~1.2,默认1",
             "default": 1.0
         }
-    }
+    },
+    "required": ["text"]
 }
 
 async def main(text: str, message_data: atriMessageEvent, emotion: str = "高兴", speed: float = 1.0) -> str:
@@ -38,6 +39,9 @@ async def main(text: str, message_data: atriMessageEvent, emotion: str = "高兴
         emotion = emotion,
         speed = speed
     )
-    await message_data.send_client.send_group_audio(message_data.group_id, audio_path, default=True)
+    # get_tts_path 返回绝对 Path，已无需再拼默认目录，传字符串交给平台层
+    await message_data.send_client.send_group_audio(
+        message_data.group_id, audio_path.as_posix(), default=False
+    )
 
     return f"已发送语音：{text}"

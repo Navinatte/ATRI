@@ -140,10 +140,27 @@ class LocalTool(FunctionTool):
         """
         if not self.handler:
             raise Exception(f"本地工具 {self.name} 没有绑定处理函数")
-        if "message_data" in inspect.signature(
-            self.handler
-        ).parameters:
+
+        signature = inspect.signature(self.handler)
+        if "message_data" in signature.parameters:
             kwargs["message_data"] = message_data
+
+        missing = [
+            name
+            for name, param in signature.parameters.items()
+            if param.default is inspect.Parameter.empty
+            and param.kind
+            in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+            and name not in kwargs
+        ]
+        if missing:
+            received = sorted(k for k in kwargs if k != "message_data")
+            return (
+                f"调用工具 {self.name} 失败：缺少必填参数 {missing}。"
+                f"收到的参数为 {received}。"
+                "请重新调用该工具并补全这些参数。"
+            )
+
         return await self.handler(**kwargs)
 
 

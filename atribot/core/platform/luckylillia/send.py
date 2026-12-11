@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 from typing import Optional
 from urllib.parse import unquote
 
@@ -41,8 +42,9 @@ class LuckyLilliaSendClient(OneBotSendClient):
         self.source_name = source_name or "luckylillia"
 
     @staticmethod
-    def _to_local_path(source: str) -> str:
+    def _to_local_path(source: str | os.PathLike) -> str:
         """把 ``file://`` 形式归一化成 LLBot 可直接识别的本地路径"""
+        source = os.fspath(source)
         if not source.startswith("file://"):
             return source
         path = unquote(source[len("file://"):])
@@ -63,6 +65,8 @@ class LuckyLilliaSendClient(OneBotSendClient):
         LLBot 的 ``uri2local`` 会先判断 ``fs.existsSync``，因此本地文件直接传路径
         比 ``file://`` 更稳妥（文件名的 ``%``、``#`` 不会被当成 URL 转义符）。
         """
+        # 调用方可能直接传入 Path（如 TTS 返回的音频路径），统一转成字符串
+        url = os.fspath(url)
         if url.startswith(("http://", "https://", "base64://", "data:")):
             return url
         if default and self.file_paths:
@@ -101,9 +105,9 @@ class LuckyLilliaSendClient(OneBotSendClient):
         local_Path_type: bool = True,
     ) -> Optional[dict]:
         """发送群文件（LLBot 走 WS 直接发送）"""
-        raw_path = url_file
+        raw_path = os.fspath(url_file)
         if default and self.file_paths:
-            raw_path = str(self.file_paths.file / url_file)
+            raw_path = str(self.file_paths.file / raw_path)
         data: dict = {"file": self._to_local_path(raw_path) if local_Path_type else raw_path}
         if name:
             data["name"] = name
@@ -138,9 +142,9 @@ class LuckyLilliaSendClient(OneBotSendClient):
         local_Path_type: bool = True,
     ) -> dict | None:
         """发送私聊文件（LLBot 走 WS 直接发送）"""
-        raw_path = url_file
+        raw_path = os.fspath(url_file)
         if default and self.file_paths:
-            raw_path = str(self.file_paths.file / url_file)
+            raw_path = str(self.file_paths.file / raw_path)
         data: dict = {"file": self._to_local_path(raw_path) if local_Path_type else raw_path}
         if name:
             data["name"] = name

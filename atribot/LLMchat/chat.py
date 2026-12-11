@@ -71,6 +71,16 @@ LLM_COOLDOWN_THRESHOLD = 5 #间隔时间,防止多条消息同时发送
 STRING_LENGTH_LIMIT = 500 #字符串长度限制
 IMAGE_INLINE_MAX_KB = 1024 #图片内联 base64 前的压缩上限(KB)
 
+JSON_RETRY_MAX = 2
+"""模型回复无法解析为 JSON 时的重试次数(含首次请求共 JSON_RETRY_MAX+1 次)"""
+
+JSON_FORMAT_REMINDER = (
+    "你上一条回复不能被解析为 JSON,已被丢弃。请严格只输出一个合法的 JSON 对象,"
+    '格式为 {"actions":[{"decision":"speak","reason":"...","content":"..."}]},'
+    "decision 只能是 speak/silence/update 之一。不要输出纯文本、解释说明或任何 JSON 之外的内容。"
+)
+"""模型输出非 JSON 时回传给它的纠正提示"""
+
 class ChatBasics(ABC):
     """聊天基类"""
 
@@ -116,6 +126,54 @@ class ChatBasics(ABC):
         return (
             template_toolset.copy() if template_toolset is not None else None
         )
+
+    @staticmethod
+    def _parse_response_json(reply_text: List[str]) -> tuple[Dict[str, List[Dict]] | None, str]:
+        """把模型回复文本解析成 ``{"actions": [...]}`` 结构
+
+        模型偶尔会无视 JSON 约束直接输出纯文本（如 ``[CQ:reply,...]哇呀…``），
+        此时 :func:`extract_json_from_text` 会原样返回字符串,需要回传纠错提示重试。
+
+        Args:
+            reply_text: 模型本次返回的各段文本
+
+        Returns:
+            tuple: ``(解析结果, 原始文本)``;解析失败时第一项为 None,第二项用于日志与回传
+        """
+        raw_text = "".join(reply_text)
+        actions: List[Dict] = []
+        for piece in reply_text:
+            if not piece:
+                continue
+            parsed = extract_json_from_text(piece)
+            if isinstance(parsed, dict):
+                nested = parsed.get("actions")
+                if isinstance(nested, list):
+                    actions.extend(a for a in nested if isinstance(a, dict))
+                else:
+                    actions.append(parsed)
+            # 同一段文本可能既含 JSON 又含闲聊,这里只认能解析出的 dict
+
+        if not actions:
+            return None, raw_text
+        return {"actions": actions}, raw_text
+
+    @staticmethod
+    def _append_json_reminder(
+        request: GenerationRequestSimplify, reminder: str
+    ) -> GenerationRequestSimplify:
+        """在增量消息末尾追加一条纠错提示,用于让模型重新输出合法 JSON
+
+        Args:
+            request: 本次请求
+            reminder: 回传给模型的错误说明
+
+        Returns:
+            GenerationRequestSimplify: 追加提示后的新请求
+        """
+        increment = list(request.increment_messages or [])
+        increment.append({"role": "user", "content": reminder})
+        return replace(request, increment_messages=increment)
 
     def _static_system_prompt(self, preset_name: str, static_context: str) -> str:
         """组装跨轮不变的静态 system 段(挂在人设后,供前缀缓存命中)
@@ -556,7 +614,26 @@ class GroupChat(ChatBasics):
         )
 
         self.log.info(f"[{uid}]模型返回json_list:\n{"".join(response.reply_text)}")
-        
+
+        parsed_json, raw_text = self._parse_response_json(response.reply_text)
+
+        # 模型无视 JSON 约束直接输出纯文本时,把错误回传给模型重试
+        for attempt in range(1, JSON_RETRY_MAX + 1):
+            if parsed_json is not None:
+                break
+            self.log.warning(
+                f"[{uid}]返回json解析不正确(第{attempt}次重试):{raw_text[:200]}"
+            )
+            request = self._append_json_reminder(request, JSON_FORMAT_REMINDER)
+            response = await self._request_model_with_fallback_(
+                request = request,
+                event = event,
+                prompt = prompt,
+                uid = uid,
+            )
+            parsed_json, raw_text = self._parse_response_json(response.reply_text)
+            self.log.info(f"[{uid}]重试后模型返回:\n{raw_text}")
+
         async def execute_response_json(response_json:dict):
             if decision := response_json.get("decision"):
                 
@@ -569,28 +646,16 @@ class GroupChat(ChatBasics):
                 
             else:
                 self.log.error(f"[{uid}]返回json错误:{response_json}")
-        
-        for response_json in (extract_json_from_text(s) for s in response.reply_text if s != ""):
-            
-            if isinstance(response_json, dict):
-                
-                if response_list := response_json.get("actions"):
-                
-                    for response_json in response_list:
-                        
-                        await execute_response_json(response_json)
-                        
-                else:
-                    await execute_response_json(response_json)
-                    
-            elif response_json:
-                self.log.error(f"返回json解析不正确:{type(response_json)}")
-                # await event.send_client.send_group_merge_text(
-                #     group_id = group_id,
-                #     message = f"{response_json}",
-                #     source = "模型返回无法解析的格式",
-                # )
-        
+
+        if parsed_json is not None:
+            for response_json in parsed_json["actions"]:
+                await execute_response_json(response_json)
+        else:
+            # 重试耗尽仍无法解析,记录以便排查(不再静默丢弃)
+            self.log.error(
+                f"[{uid}]返回json解析不正确(已重试{JSON_RETRY_MAX}次),原始回复:{raw_text[:500]}"
+            )
+
         #存储更新等,因为直接返回的是那个对象所以可以直接改变,虽然中途会有其他协程拿到这个对象改变数值但是不应堵塞其他携程的聊天
         original_context.add_user_message(f"{prompt}\n最新用户消息:{event.llm_formatted_message}")
         original_context.extend(
@@ -710,27 +775,39 @@ class GroupChat(ChatBasics):
         )
 
         self.log.info(f"[{uid}]模型返回json_list:\n{"".join(response.reply_text)}")
-        
-        for response_json in (extract_json_from_text(s) for s in response.reply_text if s != ""):
-            
-            if isinstance(response_json, dict):
-                
-                for response_json in response_json.get("actions",[]):
-                    
-                    response_json:dict[str,str|int]
-                    if decision := response_json.get("decision"):
-                        
-                        if fun := self.decision_function.get(decision):
-                            
-                            await fun(response_json, event)
-                            
-                        else:
-                            self.log.error(f"[{uid}]无效decision:{response_json}")
-                        
+
+        parsed_json, raw_text = self._parse_response_json(response.reply_text)
+
+        for attempt in range(1, JSON_RETRY_MAX + 1):
+            if parsed_json is not None:
+                break
+            self.log.warning(
+                f"[{uid}]返回json解析不正确(第{attempt}次重试):{raw_text[:200]}"
+            )
+            request = self._append_json_reminder(request, JSON_FORMAT_REMINDER)
+            response = await self._request_model_with_fallback_(
+                request=request,
+                event=event,
+                prompt=prompt,
+                uid=uid,
+            )
+            parsed_json, raw_text = self._parse_response_json(response.reply_text)
+            self.log.info(f"[{uid}]重试后模型返回:\n{raw_text}")
+
+        if parsed_json is not None:
+            for action in parsed_json["actions"]:
+                action: dict[str, str | int]
+                if decision := action.get("decision"):
+                    if fun := self.decision_function.get(decision):
+                        await fun(action, event)
                     else:
-                        self.log.error(f"[{uid}]返回json错误:{response_json}")
-            else:
-                self.log.error(f"返回json解析不正确:{type(response_json)}")
+                        self.log.error(f"[{uid}]无效decision:{action}")
+                else:
+                    self.log.error(f"[{uid}]返回json错误:{action}")
+        else:
+            self.log.error(
+                f"[{uid}]返回json解析不正确(已重试{JSON_RETRY_MAX}次),原始回复:{raw_text[:500]}"
+            )
 
         original_context.add_user_message(prompt)
         original_context.extend(
@@ -1283,25 +1360,42 @@ class PrivateChat(ChatBasics):
 
         self.log.info(f"[{uid}]私聊模型返回json_list:\n{''.join(response.reply_text)}")
 
-        for response_json in (extract_json_from_text(s) for s in response.reply_text if s != ""):
-            if isinstance(response_json, dict):
-                # 兼容 actions 包装与裸 decision 两种输出形态(与群聊版对齐)
-                actions = response_json.get("actions") or [response_json]
-                for action in actions:
-                    action: dict[str, str | int]
-                    if decision := action.get("decision"):
-                        if decision == "speak":
-                            await self._private_speak_conduct(action, event)
-                        elif decision == "update":
-                            await self.update_conduct(action, event)
-                        elif decision == "silence":
-                            await self.silence_conduct(action, event)
-                        else:
-                            self.log.error(f"[{uid}]无效decision:{action}")
+        parsed_json, raw_text = self._parse_response_json(response.reply_text)
+
+        for attempt in range(1, JSON_RETRY_MAX + 1):
+            if parsed_json is not None:
+                break
+            self.log.warning(
+                f"[{uid}]返回json解析不正确(第{attempt}次重试):{raw_text[:200]}"
+            )
+            request = self._append_json_reminder(request, JSON_FORMAT_REMINDER)
+            response = await self._request_model_with_fallback_private_(
+                request=request,
+                event=event,
+                prompt=prompt,
+                uid=uid,
+            )
+            parsed_json, raw_text = self._parse_response_json(response.reply_text)
+            self.log.info(f"[{uid}]重试后模型返回:\n{raw_text}")
+
+        if parsed_json is not None:
+            for action in parsed_json["actions"]:
+                action: dict[str, str | int]
+                if decision := action.get("decision"):
+                    if decision == "speak":
+                        await self._private_speak_conduct(action, event)
+                    elif decision == "update":
+                        await self.update_conduct(action, event)
+                    elif decision == "silence":
+                        await self.silence_conduct(action, event)
                     else:
-                        self.log.error(f"[{uid}]返回json错误:{action}")
-            else:
-                self.log.error(f"[{uid}]返回json解析不正确:{type(response_json)}")
+                        self.log.error(f"[{uid}]无效decision:{action}")
+                else:
+                    self.log.error(f"[{uid}]返回json错误:{action}")
+        else:
+            self.log.error(
+                f"[{uid}]返回json解析不正确(已重试{JSON_RETRY_MAX}次),原始回复:{raw_text[:500]}"
+            )
 
         original_context.add_user_message(f"{prompt}\n{event.llm_formatted_message}")
         original_context.extend(

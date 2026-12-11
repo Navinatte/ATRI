@@ -303,10 +303,11 @@ class SubAgentRunner(BaseAgentRunner):
 
                     current = tool_calls[index]
 
-                    if "id" in tool_call_delta:
-                        current["id"] += tool_call_delta["id"]
+                    if tool_call_delta.get("id"):
+                        # STEP 等供应商会在后续分片重复下发空 id/type, 空值不得覆盖
+                        current["id"] = tool_call_delta["id"]
 
-                    if "type" in tool_call_delta:
+                    if tool_call_delta.get("type"):
                         current["type"] = tool_call_delta["type"]
 
                     if "function" in tool_call_delta:

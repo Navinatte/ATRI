@@ -35,8 +35,155 @@ def strip_unsupported_message_names(messages: list | None) -> list | None:
     return result if changed else messages
 
 
+def _tool_call_id_from_function_call(tool_call: dict) -> str:
+    """从工具名推导 tool_call id（在列表内去重）"""
+    function = tool_call.get("function")
+    if isinstance(function, dict) and function.get("name"):
+        return f"call_{function['name']}"
+    return ""
+
+
+def normalize_tool_calls(tool_calls: list | None) -> list | None:
+    """补齐 tool_calls 的必填字段 id / type
+
+    部分供应商（如 STEP）在流式分片里会把 ``id``、``type`` 重复下发为空字符串，
+    聚合后就会产出 ``{"id": "", "type": ""}``。而 OpenAI 规范要求
+    ``tool_calls[i].id`` 非空、``tool_calls[i].type`` 必须为 ``"function"``，
+    缺失会被上游直接拒绝:
+        STEP:     {"message": "tool_calls.id and tool_calls.type are required"}
+        DeepSeek: {"message": "... unknown variant ``, expected `function` ..."}
+    因此这里统一补齐，保证任何供应商产出的历史都能回放。
+
+    Args:
+        tool_calls (list | None): tool_calls 列表
+
+    Returns:
+        list | None: 已补齐 id/type 的列表；无需修改时返回原对象
+    """
+    if not isinstance(tool_calls, list):
+        return tool_calls
+
+    result = []
+    changed = False
+    used_ids: set[str] = set()
+    for index, tool_call in enumerate(tool_calls):
+        if not isinstance(tool_call, dict):
+            result.append(tool_call)
+            continue
+
+        original = tool_call
+        if not tool_call.get("type"):
+            tool_call = {**tool_call, "type": "function"}
+        if not tool_call.get("id"):
+            # 用工具名生成稳定 id，避免每轮变化导致历史无法复用
+            base = _tool_call_id_from_function_call(tool_call) or "call_tool"
+            fallback = base
+            suffix = 0
+            while fallback in used_ids:
+                suffix += 1
+                fallback = f"{base}_{suffix}"
+            tool_call = {**tool_call, "id": fallback}
+
+        if tool_call is not original:
+            changed = True
+        used_ids.add(tool_call.get("id", ""))
+        result.append(tool_call)
+
+    return result if changed else tool_calls
+
+
+def repair_tool_call_history(messages: list | None) -> list | None:
+    """补齐 assistant 侧 tool_calls 的 id/type，并修复 tool 消息的 tool_call_id
+
+    上游在流式分片里把 ``id``/``type`` 清空后，assistant 侧的 id 会被补齐成
+    ``call_<tool_name>``，但对应 tool 消息的 ``tool_call_id`` 仍然是空串，
+    两边就对不上了。这里按出现顺序把同名的 tool 消息重新连接到对应的 tool_call。
+
+    Args:
+        messages (list | None): OpenAI 格式的消息列表
+
+    Returns:
+        list | None: 修复后的消息列表；无需修改时返回原对象
+    """
+    if not isinstance(messages, list):
+        return messages
+
+    changed = False
+    result = []
+    # 工具名 -> 尚未被 tool 消息认领的 id 队列
+    pending: dict[str, list[str]] = {}
+    unclaimed: list[str] = []
+
+    for msg in messages:
+        if not isinstance(msg, dict):
+            result.append(msg)
+            continue
+
+        if msg.get("role") == "assistant" and isinstance(msg.get("tool_calls"), list):
+            tool_calls = normalize_tool_calls(msg["tool_calls"])
+            if tool_calls is not msg["tool_calls"]:
+                msg = {**msg, "tool_calls": tool_calls}
+                changed = True
+            for tool_call in tool_calls:
+                if not isinstance(tool_call, dict):
+                    continue
+                name = (tool_call.get("function") or {}).get("name") or ""
+                call_id = tool_call.get("id") or ""
+                pending.setdefault(name, []).append(call_id)
+                unclaimed.append(call_id)
+
+        elif msg.get("role") == "tool" and not msg.get("tool_call_id"):
+            name = msg.get("name") or ""
+            candidates = pending.get(name) or []
+            fallback = candidates.pop(0) if candidates else (unclaimed.pop(0) if unclaimed else "")
+            if fallback:
+                msg = {**msg, "tool_call_id": fallback}
+                changed = True
+
+        result.append(msg)
+
+    return result if changed else messages
+
+
+def repair_thinking_tool_history(messages: list | None) -> list | None:
+    """为带 tool_calls 的 assistant 消息补齐 ``reasoning_content``
+
+    DeepSeek 等推理模型在 thinking 模式下要求工具调用轮次的思考内容必须回传，
+    缺少该字段（而不是空串）会直接 400:
+        {"message": "The `reasoning_content` in the thinking mode must be
+                     passed back to the API."}
+    实测显式传空串即可通过，因此这里只在字段缺失时补 ``""``，
+    已有的思考内容不会被覆盖。
+
+    Args:
+        messages (list | None): OpenAI 格式的消息列表
+
+    Returns:
+        list | None: 补齐后的消息列表；无需修改时返回原对象
+    """
+    if not isinstance(messages, list):
+        return messages
+
+    changed = False
+    result = []
+    for msg in messages:
+        if (
+            isinstance(msg, dict)
+            and msg.get("role") == "assistant"
+            and msg.get("tool_calls")
+            and "reasoning_content" not in msg
+        ):
+            msg = {**msg, "reasoning_content": ""}
+            changed = True
+        result.append(msg)
+    return result if changed else messages
+
+
 def sanitize_payload(data: dict) -> dict:
     """清洗请求体，抹掉不被上游兼容层支持的字段
+
+    处理顺序很重要：先修复 tool_call 关联（需要工具 ``name`` 做匹配），
+    再剥离 ``name``。
 
     Args:
         data (dict): 请求体
@@ -45,7 +192,9 @@ def sanitize_payload(data: dict) -> dict:
         dict: 清洗后的请求体（原地更新，返回同一对象）
     """
     if isinstance(data, dict) and "messages" in data:
-        data["messages"] = strip_unsupported_message_names(data["messages"])
+        messages = repair_tool_call_history(data["messages"])
+        messages = repair_thinking_tool_history(messages)
+        data["messages"] = strip_unsupported_message_names(messages)
     return data
 
 

@@ -26,6 +26,7 @@ tool_json = {
             "description": "容器内文件的绝对路径",
         },
     },
+    "required": ["path"],
 }
 
 

@@ -1,4 +1,5 @@
 import logging
+import os
 from typing import Literal, Optional
 
 import aiohttp
@@ -424,6 +425,8 @@ class OneBotSendClient(SendClientBase):
         Returns:
             解析后的 URL 字符串
         """
+        # 调用方可能直接传入 Path（如 TTS 返回的音频路径），统一转成字符串
+        url = os.fspath(url)
         if default and self.file_paths:
             base = getattr(self.file_paths, base_dir, None)
             if base:
@@ -551,9 +554,9 @@ class OneBotSendClient(SendClientBase):
         local_Path_type: bool = True,
     ) -> Optional[dict]:
         """发送群文件(通过 HTTP，绕过 WebSocket 体积限制)"""
-        raw_path = url_file
+        raw_path = os.fspath(url_file)
         if default and self.file_paths:
-            raw_path = str(self.file_paths.file / url_file)
+            raw_path = str(self.file_paths.file / raw_path)
         data: dict = {"file": f"file://{raw_path}" if local_Path_type else raw_path}
         if name:
             data["name"] = name
@@ -620,9 +623,9 @@ class OneBotSendClient(SendClientBase):
             default: 是否使用默认文件目录
             local_Path_type: 是否按本地文件处理
         """
-        raw_path = url_file
+        raw_path = os.fspath(url_file)
         if default and self.file_paths:
-            raw_path = str(self.file_paths.file / url_file)
+            raw_path = str(self.file_paths.file / raw_path)
 
         data_payload: dict = {
             "file": f"file://{raw_path}" if local_Path_type else raw_path,

@@ -90,6 +90,7 @@ class ToolRegistry:
         background: bool = False,
         active: bool = True,
         handler_module_path: str | None = None,
+        required: List[str] | None = None,
     ) -> None:
         """添加本地函数调用工具
 
@@ -102,6 +103,7 @@ class ToolRegistry:
             background: 是否为后台任务
             active: 是否启用
             handler_module_path: handler 所在模块路径
+            required: 必填参数名列表
         """
         self.remove_func(name)
 
@@ -109,6 +111,8 @@ class ToolRegistry:
             "type": "object",
             "properties": func_args,
         }
+        if required is not None:
+            params["required"] = list(required)
         _func = LocalTool(
             name=name,
             parameters=params,
@@ -217,6 +221,7 @@ class ToolRegistry:
                 background=tool_json.get("background", False),
                 active=tool_json.get("active", True),
                 handler_module_path=spec.origin,
+                required=tool_json.get("required"),
             )
 
     def _load_registered_tools(self) -> None:
@@ -232,6 +237,7 @@ class ToolRegistry:
                 concurrent=tool_json.get("concurrent", False),
                 background=tool_json.get("background", False),
                 active=tool_json.get("active", True),
+                required=tool_json.get("required"),
             )
 
     @classmethod
@@ -266,6 +272,7 @@ class ToolRegistry:
         concurrent: bool = False,
         background: bool = False,
         active: bool = True,
+        required: List[str] | None = None,
     ):
         """工具注册装饰器（便捷版）
 
@@ -276,7 +283,8 @@ class ToolRegistry:
                 description="工具描述",
                 properties={
                     "param": {"type": "string", "description": "参数描述"}
-                }
+                },
+                required=["param"],
             )
             async def my_tool(param: str):
                 ...
@@ -289,6 +297,8 @@ class ToolRegistry:
             "background": background,
             "active": active,
         }
+        if required is not None:
+            tool_json["required"] = list(required)
 
         def decorator(func: Any) -> Any:
             cls._registry.append((tool_json, func))
@@ -676,6 +686,7 @@ class ToolCalls(ServiceBase):
         concurrent: bool = False,
         background: bool = False,
         active: bool = True,
+        required: List[str] | None = None,
     ):
         """工具注册装饰器（便捷版）
 
@@ -686,6 +697,7 @@ class ToolCalls(ServiceBase):
             concurrent: 是否允许并发执行，默认为 False
             background: 是否为后台任务，默认为 False
             active: 是否启用，默认为 True
+            required: 必填参数名列表，默认为 None（不写入 required 字段）
 
         Usage::
 
@@ -694,7 +706,8 @@ class ToolCalls(ServiceBase):
                 description="工具描述",
                 properties={
                     "param": {"type": "string", "description": "参数描述"}
-                }
+                },
+                required=["param"],
             )
             async def my_tool(param: str):
                 ...
@@ -704,6 +717,7 @@ class ToolCalls(ServiceBase):
             concurrent=concurrent,
             background=background,
             active=active,
+            required=required,
         )
 
 
@@ -737,7 +751,16 @@ class ToolCalls(ServiceBase):
         - MCPTool: 通过 MCP 客户端会话调用远程工具
         """
         args: dict = json.loads(arguments_str)
-        return await func_tool.execute(message_data=message_data, **args)
+        self.log.debug(f"工具 {func_tool.name} 原始参数: {arguments_str}")
+        try:
+            return await func_tool.execute(message_data=message_data, **args)
+        except Exception as e:
+            self.log.error(
+                f"工具 {func_tool.name} 执行失败: {e}\n"
+                f"原始参数: {arguments_str}\n"
+                f"解析后的参数: {args}"
+            )
+            raise
 
     async def _on_mcp_tools_changed(
         self, server_name: str | None, mcp_func_list: List[FunctionTool]

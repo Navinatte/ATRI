@@ -25,7 +25,7 @@ class TTSService:
             self.api_url = "http://127.0.0.1:9880/tts"
 
             # GPT-SoVITS 本地根目录（参考音频均位于其下）
-            self.gsv_root = "C:/resources/TTS/GPT-SoVITS-v4-20250419"
+            self.gsv_root = "D:\QQAI\GPT-SoVITS-v4-20250419"
 
             # 主参考音频（固定使用这一条，所有请求统一）
             self.main_ref_audio_path = f"{self.gsv_root}/参考音频/いえ、見えてましたよ。みなさんがいるの。わたし、目がいいので.wav"

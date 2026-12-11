@@ -9,9 +9,10 @@
  *   VS Code Copilot Chat（BYOK / Custom Endpoint）不会发送这个头，
  *   而它只支持「静态」requestHeaders，无法按会话变化，所以需要本地代理补头。
  *
- * 本脚本做四件事:
- *   1. 路径映射：把 http://127.0.0.1:3002/v1/... 映射到
- *      https://opencode.ai/inference/go/openai/v1/...
+ * 本脚本做五件事:
+ *   1. 路径映射：支持两种上游套餐（两者 base URL 不同）
+ *        Go（订阅）      http://127.0.0.1:3002/v1/...       -> https://opencode.ai/inference/go/openai/v1/...
+ *        按量付费（余额）http://127.0.0.1:3002/payg/v1/...  -> https://opencode.ai/inference/openai/v1/...
  *   2. 会话 ID：Copilot 每轮都会重发完整历史，因此用「第一条真正的用户消息」
  *      做 SHA-256 派生稳定 ID，同一会话每一轮都得到同一个 x-opencode-session。
  *      Copilot 会在真实提问前插入 <environment_info>/<context> 之类的
@@ -22,15 +23,23 @@
  *
  * 使用方法:
  *   node opencode-session-proxy.js
- *   然后 VS Code 自定义模型 URL 填 http://127.0.0.1:3002/v1/chat/completions
+ *   Go 套餐      VS Code 自定义模型 URL 填 http://127.0.0.1:3002/v1/chat/completions
+ *   按量付费套餐 VS Code 自定义模型 URL 填 http://127.0.0.1:3002/payg/v1/chat/completions
+ *
+ *   注意：同一个 key 只对「它所属的那个套餐」有效。用按量付费的 key 打 Go 端点会
+ *   返回 403 EntitlementError，反之亦然。
  *
  * 可选环境变量:
  *   PROXY_PORT          监听端口，默认 3002
  *   PROXY_HOST          监听地址，默认 127.0.0.1
+ *   PROXY_PLAN          不带 /payg、/go 前缀时默认走哪个套餐：go（默认）| payg
  *   OPENCODE_UPSTREAM   上游地址，默认 https://opencode.ai
- *   OPENCODE_API_KEY    客户端没带 Authorization 时兜底使用的 Go API Key
+ *   OPENCODE_API_KEY    客户端没带 Authorization 时兜底使用的 API Key
  *   OPENCODE_SESSION    固定会话 ID（调试用，设置后所有请求共用一个会话）
  *   PROXY_VERBOSE=1     日志里额外打印会话锚点文本
+ *
+ * 只用按量付费时，可以这样跑（这样 /v1/... 就直接打到按量付费）:
+ *   set PROXY_PLAN=payg && set OPENCODE_API_KEY=oc_sk_xxx && node opencode-session-proxy.js
  */
 import http from 'node:http';
 import https from 'node:https';
@@ -41,7 +50,25 @@ import crypto from 'node:crypto';
 /* ------------------------------------------------------------------ */
 
 const UPSTREAM_ORIGIN = process.env.OPENCODE_UPSTREAM || 'https://opencode.ai';
-const GO_PREFIX = '/inference/go';
+
+/**
+ * 两种套餐的上游 base：
+ *   Go（订阅）       https://opencode.ai/inference/go
+ *   按量付费（余额） https://opencode.ai/inference
+ */
+const PLANS = {
+  go: { base: '/inference/go', label: 'OpenCode Go' },
+  payg: { base: '/inference', label: 'OpenCode 按量付费' },
+};
+
+function normalizePlan(value) {
+  const v = String(value || '').trim().toLowerCase();
+  if (v === 'go') return 'go';
+  if (v === 'payg' || v === 'pay-as-you-go' || v === 'pay_as_you_go' || v === 'console') return 'payg';
+  return '';
+}
+
+const DEFAULT_PLAN = normalizePlan(process.env.PROXY_PLAN) || 'go';
 const PROXY_HOST = process.env.PROXY_HOST || '127.0.0.1';
 const PROXY_PORT = Number(process.env.PROXY_PORT) || 3002;
 const API_KEY = (process.env.OPENCODE_API_KEY || '').trim();
@@ -85,39 +112,65 @@ const BOILERPLATE_PREFIXES = [
 /* ------------------------------------------------------------------ */
 
 /**
- * 把客户端路径映射成 OpenCode Go 的上游路径。
+ * 把客户端路径映射成上游路径，同时决定走哪个套餐。
+ * 返回 { plan, path }。
  *
- *   /v1/chat/completions -> /inference/go/openai/v1/chat/completions
- *   /v1/responses        -> /inference/go/openai/v1/responses
- *   /v1/models           -> /inference/go/v1/models   （注意：模型列表不在 /openai 下）
- *   /anthropic/v1/...    -> /inference/go/anthropic/v1/...
- *   /google/...          -> /inference/go/google/...
- *   /inference/go/...    -> 原样使用（客户端直接填了完整路径）
+ * 前缀（可选，用来显式指定套餐）:
+ *   /payg/...          -> 按量付费
+ *   /go/...            -> Go
+ *   /inference/...     -> 按量付费（客户端直接填了完整路径）
+ *   /inference/go/...  -> Go（客户端直接填了完整路径）
+ *
+ * 剩余部分按 API 家族映射到对应 base 下:
+ *   /v1/chat/completions -> <base>/openai/v1/chat/completions
+ *   /v1/responses        -> <base>/openai/v1/responses
+ *   /v1/models           -> <base>/v1/models   （注意：模型列表不在 /openai 下）
+ *   /anthropic/v1/...    -> <base>/anthropic/v1/...
+ *   /google/...          -> <base>/google/...
  */
 function mapUpstreamPath(pathname) {
-  const p = pathname || '/';
+  let p = pathname || '/';
+  let plan = DEFAULT_PLAN;
 
-  if (p.startsWith(GO_PREFIX)) return p;
-
-  // 兼容旧的 OpenCode Zen 路径
-  if (p.startsWith('/zen/go/')) return GO_PREFIX + p.slice('/zen/go'.length);
-  if (p.startsWith('/zen/')) return GO_PREFIX + p.slice('/zen'.length);
-
-  // 模型列表是公开接口，且不在 /openai 前缀下
-  if (p === '/v1/models' || p === '/models') return `${GO_PREFIX}/v1/models`;
-
-  // 显式指定 API 家族的路径
-  if (p.startsWith('/openai/') || p.startsWith('/anthropic/') ||
-      p.startsWith('/google/') || p.startsWith('/systemone/')) {
-    return GO_PREFIX + p;
+  // 1. 剥掉可选的套餐前缀
+  if (p === '/payg' || p.startsWith('/payg/')) {
+    plan = 'payg';
+    p = p.slice('/payg'.length) || '/';
+  } else if (p === '/go' || p.startsWith('/go/')) {
+    plan = 'go';
+    p = p.slice('/go'.length) || '/';
+  } else if (p === '/inference/go' || p.startsWith('/inference/go/')) {
+    plan = 'go';
+    p = p.slice('/inference/go'.length) || '/';
+  } else if (p === '/inference' || p.startsWith('/inference/')) {
+    plan = 'payg';
+    p = p.slice('/inference'.length) || '/';
+  } else if (p.startsWith('/zen/go/')) {
+    // 兼容旧的 OpenCode Zen 路径
+    plan = 'go';
+    p = p.slice('/zen/go'.length);
+  } else if (p.startsWith('/zen/')) {
+    plan = 'go';
+    p = p.slice('/zen'.length);
   }
 
-  // 默认按 OpenAI Chat Completions / Responses 处理（Copilot 走这里）
-  if (p.startsWith('/v1/')) return `${GO_PREFIX}/openai${p}`;
-  if (p === '/v1') return `${GO_PREFIX}/openai/v1`;
+  const base = PLANS[plan].base;
+
+  // 2. 模型列表是公开接口，且不在 /openai 前缀下
+  if (p === '/v1/models' || p === '/models') return { plan, path: `${base}/v1/models` };
+
+  // 3. 显式指定 API 家族的路径
+  if (p.startsWith('/openai/') || p.startsWith('/anthropic/') ||
+      p.startsWith('/google/') || p.startsWith('/systemone/')) {
+    return { plan, path: base + p };
+  }
+
+  // 4. 默认按 OpenAI Chat Completions / Responses 处理（Copilot 走这里）
+  if (p.startsWith('/v1/')) return { plan, path: `${base}/openai${p}` };
+  if (p === '/v1') return { plan, path: `${base}/openai/v1` };
 
   const tail = p.startsWith('/') ? p : `/${p}`;
-  return `${GO_PREFIX}/openai/v1${tail}`;
+  return { plan, path: `${base}/openai/v1${tail}` };
 }
 
 /* ------------------------------------------------------------------ */
@@ -311,9 +364,10 @@ function pickResponseHeaders(upstreamHeaders) {
   return headers;
 }
 
-async function handleProxy(req, res, url, upstreamPath) {
+async function handleProxy(req, res, url, upstream) {
   const startedAt = Date.now();
   const method = req.method || 'GET';
+  const planLabel = PLANS[upstream.plan]?.label || upstream.plan;
 
   let bodyBuffer;
   try {
@@ -382,7 +436,7 @@ async function handleProxy(req, res, url, upstreamPath) {
       port: UPSTREAM_PORT,
       protocol: UPSTREAM_URL.protocol,
       method,
-      path: upstreamPath + url.search,
+      path: upstream.path + url.search,
       headers,
       agent: UPSTREAM_AGENT,
     };
@@ -411,7 +465,7 @@ async function handleProxy(req, res, url, upstreamPath) {
         if (!clientClosed) res.end();
         const sessionLabel = session.id ? `${session.id.slice(0, 12)}… (${session.source})` : '-';
         console.log(
-          `[${timestamp()}] ${method} ${url.pathname} -> ${status} | model=${model || '-'} | ` +
+          `[${timestamp()}] ${method} ${url.pathname} -> ${status} | plan=${upstream.plan} | model=${model || '-'} | ` +
           `session=${sessionLabel} | ${duration}ms | ${(bytes / 1024).toFixed(1)}KB`
         );
         if (status >= 400) {
@@ -443,7 +497,7 @@ async function handleProxy(req, res, url, upstreamPath) {
         return;
       }
       console.error(`[proxy] 转发失败: ${err.message}`);
-      sendProxyError(res, 502, `无法连接 OpenCode Go: ${err.message}`, upstreamPath);
+      sendProxyError(res, 502, `无法连接 ${planLabel}: ${err.message}`, upstream.path);
     });
 
     upstreamReq.end(bodyBuffer.length > 0 ? bodyBuffer : undefined);
@@ -483,6 +537,10 @@ const server = http.createServer((req, res) => {
       ok: true,
       upstream: UPSTREAM_ORIGIN,
       port: PROXY_PORT,
+      defaultPlan: DEFAULT_PLAN,
+      plans: Object.fromEntries(
+        Object.entries(PLANS).map(([name, p]) => [name, `${UPSTREAM_ORIGIN}${p.base}`])
+      ),
       fixedSession: FIXED_SESSION || null,
       hasEnvApiKey: Boolean(API_KEY),
     }));
@@ -493,19 +551,27 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({
       name: 'opencode-session-proxy',
-      description: '为 VS Code Copilot 的 OpenCode Go 请求补齐 x-opencode-session',
+      description: '为 VS Code Copilot 的 OpenCode 请求补齐 x-opencode-session（支持 Go 与按量付费）',
       upstream: UPSTREAM_ORIGIN,
+      defaultPlan: DEFAULT_PLAN,
       usage: {
-        chatCompletions: `http://${PROXY_HOST}:${PROXY_PORT}/v1/chat/completions`,
-        responses: `http://${PROXY_HOST}:${PROXY_PORT}/v1/responses`,
-        models: `http://${PROXY_HOST}:${PROXY_PORT}/v1/models`,
+        go: {
+          chatCompletions: `http://${PROXY_HOST}:${PROXY_PORT}/v1/chat/completions`,
+          responses: `http://${PROXY_HOST}:${PROXY_PORT}/v1/responses`,
+          models: `http://${PROXY_HOST}:${PROXY_PORT}/v1/models`,
+        },
+        payg: {
+          chatCompletions: `http://${PROXY_HOST}:${PROXY_PORT}/payg/v1/chat/completions`,
+          responses: `http://${PROXY_HOST}:${PROXY_PORT}/payg/v1/responses`,
+          models: `http://${PROXY_HOST}:${PROXY_PORT}/payg/v1/models`,
+        },
       },
     }, null, 2));
     return;
   }
 
-  const upstreamPath = mapUpstreamPath(url.pathname);
-  handleProxy(req, res, url, upstreamPath).catch(err => {
+  const upstream = mapUpstreamPath(url.pathname);
+  handleProxy(req, res, url, upstream).catch(err => {
     console.error(`[proxy] 未捕获异常: ${err?.stack || err}`);
     sendProxyError(res, 500, `代理内部错误: ${err?.message || err}`);
   });
@@ -521,20 +587,26 @@ server.on('clientError', (err, socket) => {
 
 server.listen(PROXY_PORT, PROXY_HOST, () => {
   console.log('============================================================');
-  console.log(' OpenCode Go 会话头代理 (x-opencode-session)');
+  console.log(' OpenCode 会话头代理 (x-opencode-session)');
   console.log('============================================================');
   console.log(` 监听地址 : http://${PROXY_HOST}:${PROXY_PORT}`);
-  console.log(` 上游地址 : ${UPSTREAM_ORIGIN}${GO_PREFIX}`);
-  console.log(` 模型列表 : http://${PROXY_HOST}:${PROXY_PORT}/v1/models`);
+  console.log(` 默认套餐 : ${DEFAULT_PLAN} (${PLANS[DEFAULT_PLAN].label})`);
+  console.log(` Go 上游  : ${UPSTREAM_ORIGIN}${PLANS.go.base}`);
+  console.log(` 按量上游 : ${UPSTREAM_ORIGIN}${PLANS.payg.base}`);
   console.log(` 健康检查 : http://${PROXY_HOST}:${PROXY_PORT}/health`);
   if (FIXED_SESSION) console.log(` 固定会话 : ${FIXED_SESSION} (OPENCODE_SESSION)`);
   if (API_KEY) console.log(' 兜底密钥 : 已从 OPENCODE_API_KEY 读取');
   console.log('');
   console.log(' VS Code Copilot 自定义模型 URL 填:');
-  console.log(`   http://${PROXY_HOST}:${PROXY_PORT}/v1/chat/completions`);
+  console.log('   Go 套餐:');
+  console.log(`     http://${PROXY_HOST}:${PROXY_PORT}/v1/chat/completions`);
+  console.log('   按量付费套餐:');
+  console.log(`     http://${PROXY_HOST}:${PROXY_PORT}/payg/v1/chat/completions`);
   console.log('   或让 VS Code 自动发现模型，Provider URL 填:');
-  console.log(`   http://${PROXY_HOST}:${PROXY_PORT}/v1`);
+  console.log(`     http://${PROXY_HOST}:${PROXY_PORT}/v1        (Go)`);
+  console.log(`     http://${PROXY_HOST}:${PROXY_PORT}/payg/v1   (按量付费)`);
   console.log('');
+  console.log(' 注意: key 与套餐必须匹配，否则上游返回 403 EntitlementError。');
   console.log(' 保持此窗口运行，Ctrl+C 退出。');
   console.log('============================================================');
 });

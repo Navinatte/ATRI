@@ -33,7 +33,8 @@ tool_json = {
                 "type": "string"
             }
         }
-    }
+    },
+    "required": ["code"]
 }
 
 async def main(code: str, message_data: atriMessageEvent, files: list[str] | None = None) -> str:

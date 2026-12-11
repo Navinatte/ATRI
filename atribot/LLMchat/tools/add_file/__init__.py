@@ -24,6 +24,7 @@ tool_json = {
             "description": "容器内目标绝对路径，默认放在 /workspace/<file_name>",
         },
     },
+    "required": ["file_name"],
 }
 
 

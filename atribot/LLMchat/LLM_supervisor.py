@@ -1,3 +1,4 @@
+import asyncio
 import re
 from dataclasses import dataclass, field
 from logging import Logger
@@ -19,6 +20,7 @@ from atribot.LLMchat.media_processor import MediaProcessor
 from atribot.LLMchat.model_api.ai_connection_manager import LLMConnectionManager
 from atribot.LLMchat.model_api.model_api_basics import model_api_basics
 from atribot.LLMchat.model_api.reasoning_details import extract_reasoning_details
+from atribot.LLMchat.model_api.stream_processor import UpstreamStreamError
 
 
 @dataclass(slots=True)
@@ -710,12 +712,33 @@ class LLMCoordinator():
         Raises:
             ValueError: 当空回复次数超过阈值时抛出
         """
-        for _ in range(max_retries):       
-            api_reply:Dict = await self.get_chat_json(
-                request = request,
-                messages = increase_context.get_messages(),
-                model_api = model_api
-            )
+        last_error: Exception | None = None
+        upstream_failures = 0
+        # 上游流式错误（inference_failed 等）单次约 25s，若在本模型上重试 5 次会卡满 2 分钟。
+        # 备用 api 通常 2s 内即可给出回复，因此这类错误只重试一次就交给 fallback。
+        max_upstream_retries = 2
+        # 重试之间固定等待：上游过载时连续打请求只会加剧问题，留出恢复窗口
+        retry_interval = 5
+        for attempt in range(max_retries):
+            try:
+                api_reply:Dict = await self.get_chat_json(
+                    request = request,
+                    messages = increase_context.get_messages(),
+                    model_api = model_api
+                )
+            except UpstreamStreamError as e:
+                last_error = e
+                upstream_failures += 1
+                self.log.warning(
+                    f"上游流式错误 (第 {upstream_failures}/{max_upstream_retries} 次) "
+                    f"model={getattr(request, 'model', '?')} → {e}"
+                )
+                if upstream_failures >= max_upstream_retries:
+                    self.log.warning("上游流式错误已达上限，放弃当前模型，交由备用 api 处理")
+                    break
+                self.log.info(f"等待 {retry_interval}s 后重试")
+                await asyncio.sleep(retry_interval)
+                continue
             
             self.log.debug(f"模型返回:{api_reply}")
             
@@ -726,7 +749,24 @@ class LLMCoordinator():
                 return api_reply,assistant_message, content
             elif assistant_message.get("tool_calls"):
                 return api_reply,assistant_message, None
-        
+
+            # 空回复会静默重试，此前不留任何痕迹，导致只在上游看到 inference_failed
+            # 而本地日志一片空白。这里记录关键字段以便定位是"上游错误"还是"模型确实沉默"。
+            choices = api_reply.get("choices") or [{}]
+            self.log.warning(
+                f"模型返回空回复 (第 {attempt + 1}/{max_retries} 次) "
+                f"model={getattr(request, 'model', '?')} "
+                f"finish_reason={choices[0].get('finish_reason')!r} "
+                f"usage={api_reply.get('usage')!r} "
+                f"assistant_keys={list(assistant_message.keys())}"
+            )
+            if attempt < max_retries - 1:
+                # 上游过载时连续重试只会加剧问题，留出恢复窗口
+                self.log.info(f"等待 {retry_interval}s 后重试")
+                await asyncio.sleep(retry_interval)
+
+        if last_error is not None:
+            raise last_error
         raise ValueError(f"在{max_retries}次尝试后仍未能获取有效回复")
     
     

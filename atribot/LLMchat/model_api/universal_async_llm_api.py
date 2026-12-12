@@ -7,7 +7,7 @@ from aiohttp.resolver import AsyncResolver
 
 from atribot.LLMchat.model_api.llm_types import ChatCompletionChunk
 from atribot.LLMchat.model_api.model_api_basics import model_api_basics, sanitize_payload
-from atribot.LLMchat.model_api.stream_processor import StreamProcessor
+from atribot.LLMchat.model_api.stream_processor import StreamProcessor, _extract_stream_error
 
 
 class universal_ai_api(model_api_basics,StreamProcessor):
@@ -148,6 +148,11 @@ class universal_ai_api(model_api_basics,StreamProcessor):
                             
                             try:
                                 chunk_json = json.loads(json_str)
+                                if error := _extract_stream_error(chunk_json):
+                                    self.log.error(
+                                        f"上游在 HTTP {response.status} 的流式响应体内返回错误: "
+                                        f"{json.dumps(error, ensure_ascii=False)[:800]}"
+                                    )
                                 yield chunk_json
                                 has_yielded = True
                             except json.JSONDecodeError:

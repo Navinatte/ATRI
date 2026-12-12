@@ -175,14 +175,40 @@ class ChatBasics(ABC):
         increment.append({"role": "user", "content": reminder})
         return replace(request, increment_messages=increment)
 
-    def _static_system_prompt(self, preset_name: str, static_context: str) -> str:
+    @staticmethod
+    def _log_cache_hit(uid: str, response, log) -> None:
+        """打印本轮前缀缓存命中率
+
+        上游 usage 里的 prompt_tokens_details.cached_tokens 是唯一可信的
+        缓存命中口径；此前只存了 prompt/completion/total，命中率无从观测。
+
+        Args:
+            uid: 本轮请求标识
+            response: 模型返回
+            log: 日志对象
+        """
+        metadata = getattr(response, "metadata", None) or {}
+        prompt_tokens = metadata.get("prompt_tokens") or 0
+        details = metadata.get("prompt_tokens_details") or {}
+        cached = details.get("cached_tokens") or 0
+        if not prompt_tokens:
+            return
+        log.info(
+            f"[{uid}]前缀缓存命中 {cached}/{prompt_tokens} = {cached / prompt_tokens:.2%}"
+        )
+
+    def _static_system_prompt(self, preset_name: str) -> str:
         """组装跨轮不变的静态 system 段(挂在人设后,供前缀缓存命中)
 
-        组成(顺序固定): 待发现工具提示 + skills 提示 + 决策提示静态部分
+        组成(顺序固定): 待发现工具提示 + skills 提示
+
+        注意: 决策提示(group_static_context/private_static_context)刻意 不 放在这里。
+        它内嵌了群号/用户号,私聊与各群聊之间互不相同;而 user_global_context 打开时
+        私聊和群聊共用同一个上下文,场景一交替 system 前缀就在 <context> 处断掉,
+        缓存收益被历史长度稀释。改放到增量消息末尾,使 system 全场景逐字节一致。
 
         Args:
             preset_name: 工具预设名(group_chat/private_chat),决定待发现工具提示
-            static_context: 决策提示词的静态部分(group_static_context/private_static_context)
 
         Returns:
             str: 静态 system 文本
@@ -191,7 +217,6 @@ class ChatBasics(ABC):
         if deferred_prompt := self.tool_calls.get_deferred_tools_prompt(preset_name):
             parts.append(deferred_prompt)
         parts.append(self.skills.prompt)
-        parts.append(static_context)
         return "".join(parts)
 
     @abstractmethod
@@ -594,13 +619,7 @@ class GroupChat(ChatBasics):
             self.template_request_simplify,
             increment_messages=[message_builder.build()],
             messages=original_context.get_messages(
-                inject_text=self._static_system_prompt(
-                    "group_chat",
-                    self.build_prompt.group_static_context(
-                        group_id=group_id,
-                        else_prompt=self.emoji_core.prompt,#表情包的提示词
-                    ),
-                )
+                inject_text=self._static_system_prompt("group_chat")
             ),
             message_data=event,
             tool_json=round_toolset,
@@ -669,6 +688,7 @@ class GroupChat(ChatBasics):
         
         if total_tokens := response.metadata.get("total_tokens"):
             original_context.total_tokens = total_tokens#更新tiken计数
+            self._log_cache_hit(uid, response, self.log)
             try:
                 await self.token_manager.record_token_usage(
                     user_id=event.user_id,
@@ -725,7 +745,14 @@ class GroupChat(ChatBasics):
             including_videos=self.video_sense,
             send_client=event.send_client,
         )
-        # 待发现工具/决策提示静态部分已前置到 system(见下方 group_static_system 组装)
+        # 待发现工具/skills 已前置到 system(见下方 group_static_system 组装)
+        # 决策提示内嵌群号,放增量消息以保持 system 跨场景一致(前缀缓存)
+        message_builder.add_text(
+            self.build_prompt.group_static_context(
+                group_id=group_id,
+                else_prompt=self.emoji_core.prompt,
+            )
+        )
         
         prompt = custom_prompt
         if user_id:
@@ -749,13 +776,7 @@ class GroupChat(ChatBasics):
             group_context = await self.chat_manager.get_group_context(group_id)
             original_context = group_context.chat_context
 
-        group_static_system = self._static_system_prompt(
-            "group_chat",
-            self.build_prompt.group_static_context(
-                group_id=group_id,
-                else_prompt=self.emoji_core.prompt,
-            ),
-        )
+        group_static_system = self._static_system_prompt("group_chat")
 
         round_toolset = self._prepare_round_toolset()
 
@@ -821,6 +842,7 @@ class GroupChat(ChatBasics):
         
         if total_tokens := response.metadata.get("total_tokens"):
             original_context.total_tokens = total_tokens#更新tiken计数
+            self._log_cache_hit(uid, response, self.log)
             try:
                 await self.token_manager.record_token_usage(
                     user_id=event.user_id,
@@ -884,7 +906,14 @@ class GroupChat(ChatBasics):
             send_client=event.send_client,
             exclude_message_id=event.event.message_id,
         )
-        # 待发现工具/skills/决策提示静态部分已前置到 system(_static_system_prompt),增量消息不再携带
+        # 待发现工具/skills 已前置到 system(_static_system_prompt),增量消息不再携带
+        # 决策提示内嵌群号,放这里可让 system 跨群/跨私聊保持逐字节一致(前缀缓存)
+        message_builder.add_text(
+            self.build_prompt.group_static_context(
+                group_id=group_id,
+                else_prompt=self.emoji_core.prompt,
+            )
+        )
 
         await self.append_message_segments_prompt(
             event,
@@ -1339,13 +1368,7 @@ class PrivateChat(ChatBasics):
             self.template_request_simplify,
             increment_messages=[message_builder.build()],
             messages=original_context.get_messages(
-                inject_text=self._static_system_prompt(
-                    "private_chat",
-                    self.build_prompt.private_static_context(
-                        user_id=user_id,
-                        else_prompt=self.emoji_core.prompt,
-                    ),
-                )
+                inject_text=self._static_system_prompt("private_chat")
             ),
             message_data=event,
             tool_json=round_toolset,
@@ -1409,6 +1432,7 @@ class PrivateChat(ChatBasics):
 
         if total_tokens := response.metadata.get("total_tokens"):
             original_context.total_tokens = total_tokens
+            self._log_cache_hit(uid, response, self.log)
             try:
                 await self.token_manager.record_token_usage(
                     user_id=event.user_id,
@@ -1464,7 +1488,14 @@ class PrivateChat(ChatBasics):
             including_audios,
             including_videos,
         )
-        # 待发现工具/skills/决策提示静态部分已前置到 system(_static_system_prompt),增量消息不再携带
+        # 待发现工具/skills 已前置到 system(_static_system_prompt),增量消息不再携带
+        # 决策提示内嵌用户号,放这里可让 system 跨群/跨私聊保持逐字节一致(前缀缓存)
+        message_builder.add_text(
+            self.build_prompt.private_static_context(
+                user_id=user_id,
+                else_prompt=self.emoji_core.prompt,
+            )
+        )
         message_builder.add_text(
             f"<current_user_info>{await self.user_system.get_user_info(user_id)}</current_user_info>"
         )

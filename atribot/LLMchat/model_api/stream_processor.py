@@ -7,6 +7,51 @@ from atribot.LLMchat.model_api.reasoning_details import (
 )
 
 
+class UpstreamStreamError(RuntimeError):
+    """上游在 HTTP 200 的流式响应体内下发了 error
+
+    OpenAI 兼容层（含 OpenCode 网关）遇到内部推理失败时不会用 5xx 表达，
+    而是先回 200 再在 SSE 里发一条 ``{"error": {...}}`` 或 ``{"type": "error", ...}``。
+    这类分片不含 ``choices``，若被静默丢弃，上层只会看到"空回复"，
+    原始错误原因（如 ``inference_failed``）就永久丢失了。
+    """
+
+    def __init__(self, error: object):
+        self.error = error
+        super().__init__(f"上游流式响应返回错误: {_format_upstream_error(error)}")
+
+
+def _format_upstream_error(error: object) -> str:
+    """把上游 error 结构压成一行便于检索的文本"""
+    if isinstance(error, dict):
+        parts = []
+        for key in ("type", "code", "message", "detail"):
+            value = error.get(key)
+            if value:
+                parts.append(f"{key}={value}")
+        if parts:
+            return ", ".join(str(p) for p in parts)
+    return str(error)
+
+
+def _extract_stream_error(chunk: dict) -> object:
+    """识别分片中的错误载荷，没有则返回 None
+
+    兼容三种实际出现过的形态：
+        {"error": {"type": "inference_failed"}}
+        {"type": "error", "error": {...}}
+        {"error": "plain text"}
+    """
+    if not isinstance(chunk, dict):
+        return None
+    error = chunk.get("error")
+    if error:
+        return error
+    if chunk.get("type") == "error":
+        return chunk
+    return None
+
+
 class StreamProcessor:
     """流式响应处理器基类"""
     
@@ -196,10 +241,15 @@ class StreamProcessor:
         content = ""
         tool_calls = []
         reasoning_details: list = []
-        
+        last_chunk: dict = {}
+
         async for chunk in async_generator:
+            if error := _extract_stream_error(chunk):
+                raise UpstreamStreamError(error)
+
+            last_chunk = chunk
             choices = chunk.get("choices")
-            
+
             if not choices:
                 continue
                 
@@ -260,12 +310,12 @@ class StreamProcessor:
         attach_reasoning_details(message, reasoning_details)
         
         
-        if chunk and chunk.get("choices"):
-            last_delta = chunk["choices"][0].get("delta", {})
+        if last_chunk.get("choices"):
+            last_delta = last_chunk["choices"][0].get("delta", {})
             if "extra_content" in last_delta:
                 message["extra_content"] = last_delta["extra_content"]
                 
-            finish_reason = chunk["choices"][0].get("finish_reason")
+            finish_reason = last_chunk["choices"][0].get("finish_reason")
         else:
             finish_reason = None
         
@@ -279,8 +329,8 @@ class StreamProcessor:
         if finish_reason:
             result["choices"][0]["finish_reason"] = finish_reason
 
-        if "usage" in chunk:
-            result["usage"] = chunk["usage"]
+        if "usage" in last_chunk:
+            result["usage"] = last_chunk["usage"]
         
         return result
         

@@ -80,6 +80,13 @@ class MediaProcessor:
         payload = self._DESC_CACHE_MISS if not desc.strip() else desc
         await cache_put(key, payload.encode("utf-8"), "txt", "text/plain", True)
 
+    def _recognition_failed(self, label: str, exc: Exception) -> str:
+        # 描述会进入群历史。绝不能拼接原始结果、异常正文、媒体内容或下载地址。
+        self.log.warning(
+            "%s识别失败 type=%s status=%s", label, type(exc).__name__, getattr(exc, "status", None)
+        )
+        return f"{label}识别失败"
+
     async def image_to_text(self, image_url: str, file_name: str | None = None) -> str:
         """将图片转换为文字描述。
 
@@ -109,13 +116,15 @@ class MediaProcessor:
             if image_url.startswith("data:"):
                 img_src = image_url  # 已经是 base64
             else:
-                result = await url_to_image_jpeg(image_url)
-                if result is not None:
-                    img_src = f"data:{result.mime};base64,{result.data}"
+                converted = await url_to_image_jpeg(image_url)
+                if converted is not None:
+                    img_src = converted.data_uri
                 else:
                     return "图片下载失败"
+            # 按模态为无对话历史的识别请求设置固定路由，与主聊天的共享会话隔离。
             result = await self._image_api.generate_text_lightweight(
                 model=self._image_model,
+                user_id="media_image",
                 messages=[{
                     "role": "user",
                     "content": [
@@ -128,7 +137,7 @@ class MediaProcessor:
             await self._desc_cache_put(image_url, "image", desc, file_name)
             return desc
         except Exception as e:
-            return f"图片识别出现错误: {result if 'result' in locals() else e}"
+            return self._recognition_failed("图片", e)
 
     async def audio_to_text(self, audio_url: str, file_name: str | None = None) -> str:
         """将音频转换为文字,识别结果磁盘缓存(键优先用 file_name)
@@ -149,6 +158,7 @@ class MediaProcessor:
         try:
             result = await self._audio_api.generate_text_lightweight(
                 model=self._audio_model,
+                user_id="media_audio",
                 messages=[{
                     "role": "user",
                     "content": [
@@ -161,7 +171,7 @@ class MediaProcessor:
             await self._desc_cache_put(audio_url, "audio", desc, file_name)
             return desc
         except Exception as e:
-            return f"音频识别出现错误: {result if 'result' in locals() else e}"
+            return self._recognition_failed("音频", e)
 
     async def video_to_text(self, video_url: str, file_name: str | None = None) -> str:
         """将视频转换为文字描述（需配置 config.model.detection_video）,识别结果磁盘缓存
@@ -182,6 +192,7 @@ class MediaProcessor:
         try:
             result = await self._video_api.generate_text_lightweight(
                 model=self._video_model,
+                user_id="media_video",
                 messages=[{
                     "role": "user",
                     "content": [
@@ -194,4 +205,4 @@ class MediaProcessor:
             await self._desc_cache_put(video_url, "video", desc, file_name)
             return desc
         except Exception as e:
-            return f"视频识别出现错误: {result if 'result' in locals() else e}"
+            return self._recognition_failed("视频", e)

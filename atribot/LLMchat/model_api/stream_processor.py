@@ -1,5 +1,6 @@
 from typing import AsyncGenerator, Callable, Dict
 
+from atribot.LLMchat.model_api.cache_probe import merge_usage
 from atribot.LLMchat.model_api.reasoning_details import (
     attach_reasoning_details,
     extract_reasoning_details,
@@ -242,16 +243,18 @@ class StreamProcessor:
         tool_calls = []
         reasoning_details: list = []
         last_chunk: dict = {}
+        usage = {}
 
         async for chunk in async_generator:
             if error := _extract_stream_error(chunk):
                 raise UpstreamStreamError(error)
 
-            last_chunk = chunk
+            merge_usage(usage, chunk.get("usage"))
             choices = chunk.get("choices")
 
             if not choices:
                 continue
+            last_chunk = chunk
                 
             delta = choices[0].get("delta", {})
 
@@ -329,8 +332,8 @@ class StreamProcessor:
         if finish_reason:
             result["choices"][0]["finish_reason"] = finish_reason
 
-        if "usage" in last_chunk:
-            result["usage"] = last_chunk["usage"]
+        if usage:
+            result["usage"] = usage
         
         return result
         

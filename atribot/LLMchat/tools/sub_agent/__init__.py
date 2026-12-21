@@ -1,6 +1,7 @@
 from logging import Logger
 from typing import List
 
+from atribot.common_utils import derive_chat_api_user_id, sub_agent_api_user_id
 from atribot.core.atri_config import atriConfig
 from atribot.core.service_container import container
 from atribot.core.type.bot_types import atriMessageEvent
@@ -97,6 +98,12 @@ async def sub_agent_task(
     context.play_role = SUB_AGENT_SYSTEM_PROMPT + f"环境的群号是:{message_data.group_id}"
     context.add_user_message(content=task)
 
+    parent_api_user_id = derive_chat_api_user_id(
+        message_data.group_id,
+        message_data.user_id,
+        bool(config.model.connect.user_global_context),
+    )
+
     agent_data = AgentData(
         context=context,
         model_name=model_name,
@@ -108,6 +115,7 @@ async def sub_agent_task(
             "max_tokens": 32768,
             "tool_choice": "auto",
         },
+        user_id=sub_agent_api_user_id(parent_api_user_id),
     )
 
     runner = SubAgentRunner(agent_data=agent_data, message_data=message_data)

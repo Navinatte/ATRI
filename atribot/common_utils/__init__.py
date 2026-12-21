@@ -1,3 +1,16 @@
+from .api_identity import (
+    MEMORY_API_USER_ID,
+    MEMORY_CONSOLIDATION_API_USER_ID,
+    MEMORY_GROUP_API_USER_ID,
+    MEMORY_GROUP_DECISION_API_USER_ID,
+    MEMORY_PRIVATE_API_USER_ID,
+    MEMORY_SUMMARIZE_API_USER_ID,
+    derive_chat_api_user_id,
+    group_api_user_id,
+    private_api_user_id,
+    session_uuid_for_user,
+    sub_agent_api_user_id,
+)
 from .cluster_utils import ClusterUtils
 from .db_format import format_memory_records
 from .file.file_utils import download_binary, resolve_file_to_bytes
@@ -19,6 +32,7 @@ from .file.media_utils import (
 from .file.text_utils import download_text
 from .http_client import HTTPClient
 from .json_utils import extract_json_from_text
+from .llm_request_headers import resolve_request_headers
 from .message_utils import (
     construction_message_dict,
     count_estimate_tokens,
@@ -38,19 +52,31 @@ from .validation import is_qq
 __all__ = [
     "AUDIO_EXTENSIONS",
     "ClusterUtils",
+    "MEMORY_API_USER_ID",
+    "MEMORY_CONSOLIDATION_API_USER_ID",
+    "MEMORY_GROUP_API_USER_ID",
+    "MEMORY_GROUP_DECISION_API_USER_ID",
+    "MEMORY_PRIVATE_API_USER_ID",
+    "MEMORY_SUMMARIZE_API_USER_ID",
     "calculate_similarity",
     "compress_image",
     "convert_to_jpeg",
     "construction_message_dict",
+    "derive_chat_api_user_id",
     "download_binary",
     "download_text",
     "estimate_tokens",
     "extract_json_from_text",
     "format_duration",
     "format_memory_records",
+    "group_api_user_id",
     "HTTPClient",
     "is_qq",
     "poll_until_done",
+    "private_api_user_id",
+    "resolve_request_headers",
+    "session_uuid_for_user",
+    "sub_agent_api_user_id",
     "jaro_winkler_similarity",
     "levenshtein_distance",
     "parse_time_to_timestamp",

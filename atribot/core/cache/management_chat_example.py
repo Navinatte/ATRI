@@ -297,6 +297,10 @@ class ChatManager(ServiceBase):
             stored_data = await self.lifecycle_manager.get_user_context(
                 user_id
             )
+            # Another scene may have loaded this same user's context during the await.
+            if (existing := self.private_dict.get(user_id)) is not None:
+                existing.update_time()
+                return existing
             
             messages, restored_role = stored_data if stored_data else ([], None)
             restored_role = self._validate_play_role(restored_role)
@@ -334,6 +338,8 @@ class ChatManager(ServiceBase):
             stored_data = await self.lifecycle_manager.get_group_context(
                 group_id
             )
+            if (existing := self.group_dict.get(group_id)) is not None:
+                return existing
             
             messages, restored_role = stored_data if stored_data else ([], None)
             restored_role = self._validate_play_role(restored_role)

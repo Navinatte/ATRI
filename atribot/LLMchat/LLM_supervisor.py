@@ -18,6 +18,7 @@ from atribot.LLMchat.MCP.tool_calls import ToolCalls
 from atribot.LLMchat.MCP.tool_model import ToolSet
 from atribot.LLMchat.media_processor import MediaProcessor
 from atribot.LLMchat.model_api.ai_connection_manager import LLMConnectionManager
+from atribot.LLMchat.model_api.cache_probe import CacheStep, trace_call
 from atribot.LLMchat.model_api.model_api_basics import model_api_basics
 from atribot.LLMchat.model_api.reasoning_details import extract_reasoning_details
 from atribot.LLMchat.model_api.stream_processor import UpstreamStreamError
@@ -84,6 +85,10 @@ class GenerationRequest():
     """当前模型是否支持图像输入，工具返回图片时决定直接传图还是降级为文字描述"""
     audio_sense: bool = False
     """当前模型是否支持音频输入，工具返回音频时决定直接传递还是降级转文字"""
+    user_id: str | None = None
+    """请求体中的 user_id,用于供应商侧的内容安全 / KVCache / 调度隔离"""
+    headers: dict[str, str] | None = None
+    """自定义请求头（同名覆盖，值为 None/空串表示移除）"""
 
 @dataclass(slots=True)
 class GenerationRequestSimplify():
@@ -115,6 +120,12 @@ class GenerationRequestSimplify():
     """当前模型是否支持图像输入，工具返回图片时决定直接传图还是降级为文字描述"""
     audio_sense: bool = False
     """当前模型是否支持音频输入，工具返回音频时决定直接传递还是降级转文字"""
+    user_id: str | None = None
+    """请求体中的 user_id,用于供应商侧的内容安全 / KVCache / 调度隔离"""
+    headers: dict[str, str] | None = None
+    """覆盖 supplier_config.json 的自定义请求头（同名覆盖，值为 None/空串表示移除）"""
+    cache_step: CacheStep | None = None
+    align_speech_schema: bool = False
 
 class LLMSRequestFailed(Exception):
     """LLM请求失败异常
@@ -314,7 +325,7 @@ class LLMCoordinator():
             GenerationResponse(
                 model = request.model,
                 messages = increase_context.messages,
-                metadata = api_reply.get("usage", {})
+                metadata = api_reply.get("usage") or {}
             ),
             assistant_message
         )
@@ -372,7 +383,7 @@ class LLMCoordinator():
                     tool_name = function['name']
                     tool_input = function['arguments']
 
-                    tool_output: CallToolResult | Any = await self.tool_management.calls(tool_name, tool_input, request.message_data)
+                    tool_output = await self._dispatch_tool(request, tool_name, tool_input)
                     if isinstance(tool_output, CallToolResult):
                         tool_output = await self._format_mcp_result_rich(tool_output, request.visual_sense, request.audio_sense)
                     else:
@@ -438,8 +449,7 @@ class LLMCoordinator():
                 response.messages = increase_context.messages
                 raise LLMSRequestFailed(e, response)
             
-            if usage := api_reply.get("usage"):
-                response.metadata = usage
+            response.metadata = api_reply.get("usage") or {}
                 
             if tool_calls := assistant_message.get('tool_calls'):
                 increase_context.add_assistant_tool_message(
@@ -721,11 +731,11 @@ class LLMCoordinator():
         retry_interval = 5
         for attempt in range(max_retries):
             try:
-                api_reply:Dict = await self.get_chat_json(
-                    request = request,
-                    messages = increase_context.get_messages(),
-                    model_api = model_api
-                )
+                messages = increase_context.get_messages()
+                with trace_call(request, messages, attempt):
+                    api_reply = await self.get_chat_json(
+                        request=request, messages=messages, model_api=model_api
+                    )
             except UpstreamStreamError as e:
                 last_error = e
                 upstream_failures += 1
@@ -790,6 +800,42 @@ class LLMCoordinator():
         else:
             return "", text
     
+    async def _dispatch_tool(self, request, name, arguments):
+        # The registry is global. Only the original per-round preset grants execution.
+        if isinstance(request, GenerationRequestSimplify):
+            allowed = request.tool_json.get_tool(name) if request.tool_json else None
+            if not allowed or not allowed.active:
+                raise PermissionError("当前场景不允许使用此工具，请直接回复。")
+            if name == "send_speech_message" and not getattr(request.message_data, "group_id", None):
+                raise PermissionError("语音工具仅限群聊。")
+        return await self.tool_management.calls(name, arguments, request.message_data)
+
+    def _chat_schemas(self, request):
+        allowed = request.tool_json
+        if allowed is None:
+            return None
+        if not getattr(request, "align_speech_schema", False):
+            return self.tool_management.get_openai(toolset=allowed)
+        # Add exactly one known declaration on the wire, never add it to the execution preset.
+        speech = "send_speech_message"
+        group = self.tool_management.resolve_toolset(preset="group_chat")
+        private = self.tool_management.resolve_toolset(preset="private_chat")
+        group_names = set(group.names())
+        private_names = set(private.names())
+        if (group_names != private_names | {speech}
+                or speech in private_names or not private_names
+                or set(allowed.names()) not in (private_names, group_names)):
+            return self.tool_management.get_openai(toolset=allowed)
+        schemas = self.tool_management.get_openai(toolset=group)
+        result = []
+        for spec in sorted(schemas, key=lambda item: item["function"]["name"]):
+            fn = spec["function"]
+            if fn["name"] == speech:
+                fn = {**fn, "description": "仅限群聊。私聊禁止调用。" + fn.get("description", "")}
+                spec = {**spec, "function": fn}
+            result.append(spec)
+        return result
+
     async def get_chat_json(
         self,
         request:GenerationRequest|GenerationRequestSimplify, 
@@ -806,11 +852,7 @@ class LLMCoordinator():
         Returns:
             Dict: 请求回的json
         """
-        tools = (
-            self.tool_management.get_openai(toolset=request.tool_json)
-            if request.tool_json is not None
-            else None
-        )
+        tools = self._chat_schemas(request)
         if request.parameter:
             parameter = {
                 "messages": request.messages + messages, 
@@ -830,16 +872,22 @@ class LLMCoordinator():
             if request.parameter.get('stream'):
                 return await model_api.generate_json_ample_stream(
                     model = request.model,
-                    remainder = parameter
+                    remainder = parameter,
+                    headers = request.headers,
+                    user_id = request.user_id,
                 )
             
             return await model_api.generate_json_ample(
                 model = request.model,
-                remainder = parameter
+                remainder = parameter,
+                headers = request.headers,
+                user_id = request.user_id,
             )
         else:
             return await model_api.generate_text_tools(
                 model = request.model,
                 messages = request.messages + messages, 
-                tools = tools
+                tools = tools,
+                user_id = request.user_id,
+                headers = request.headers,
             )

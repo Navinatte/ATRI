@@ -14,6 +14,12 @@ class ColoredFormatter(logging.Formatter):
     red = "\x1b[31;20m"       # 红色
     bold_red = "\x1b[31;1m"   # 粗体红色
     reset = "\x1b[0m"         # 重置颜色和样式
+    SUMMARY_COLORS = {
+        "success": "\x1b[1;32m",
+        "warning": "\x1b[1;33m",
+        "error": bold_red,
+        "info": "\x1b[1;36m",
+    }
     
     format_str = "%(asctime)s [%(levelname)s] %(name)s | %(message)s"
     
@@ -26,6 +32,12 @@ class ColoredFormatter(logging.Formatter):
     }
     
     def format(self, record):
+        # 只在终端显示简报，原始消息和参数保留给文件处理器。
+        if brief := getattr(record, "console_brief", None):
+            tone, title, details = brief
+            color = self.SUMMARY_COLORS.get(tone, self.grey)
+            stamp = self.formatTime(record, "%H:%M:%S")
+            return f"{stamp} {color}{title}{self.reset}  {details}".rstrip()
         log_fmt = self.FORMATS.get(record.levelno)
         formatter = logging.Formatter(log_fmt, datefmt="%m-%d %H:%M:%S")
         return formatter.format(record)
@@ -39,6 +51,7 @@ class Logger:
         if not self.logger.handlers:
 
             console_handler = logging.StreamHandler(sys.stdout)
+            console_handler.addFilter(lambda record: not getattr(record, "file_only", False))
             console_handler.setFormatter(ColoredFormatter())
             self.logger.addHandler(console_handler)
 

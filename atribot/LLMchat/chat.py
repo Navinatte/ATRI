@@ -8,6 +8,7 @@ from typing import Coroutine, Dict, List
 
 from atribot.common_utils import (
     AUDIO_EXTENSIONS,
+    derive_chat_api_user_id,
     download_text,
     extract_json_from_text,
     refresh_image_download_url,
@@ -32,6 +33,7 @@ from atribot.core.type.chat_message_types import (
 from atribot.core.type.context_types import Context, MessageBuilder
 from atribot.core.type.onebot_event_types import GroupMessageEvent
 from atribot.LLMchat.emoji_system import EmojiCore
+from atribot.LLMchat.history_compaction import compact_history, history_tokens
 from atribot.LLMchat.LLM_supervisor import (
     GenerationRequestSimplify,
     GenerationResponse,
@@ -44,6 +46,7 @@ from atribot.LLMchat.media_processor import MediaProcessor
 from atribot.LLMchat.memory.memory_system import MemorySystem
 from atribot.LLMchat.memory.user_info_system import UserSystem
 from atribot.LLMchat.model_api.ai_connection_manager import LLMConnectionManager
+from atribot.LLMchat.model_api.cache_probe import CacheStep
 from atribot.LLMchat.prepare_model_prompt import build_prompt
 from atribot.LLMchat.skills.skills_manager import SkillsManager
 from atribot.LLMchat.token_manage import TokenManager
@@ -112,9 +115,19 @@ class ChatBasics(ABC):
         self.config: atriConfig = config
         self.log: Logger = log
         self.build_prompt = build_prompt()
+        # Opt in independently. Leave existing history and tool policy intact by default.
+        high = config.ai_chat.get("cache_history_high_tokens")
+        self._history_high = high if type(high) is int and high > 0 else 0
+        self._align_speech = (
+            config.model.connect.user_global_context
+            and config.ai_chat.get("cache_align_speech_schema") is True
+        )
         
         self.template_request_simplify :GenerationRequestSimplify
         """构建请求缓存"""
+
+    def _cache_step(self, uid: str, scene: str, context: Context) -> CacheStep:
+        return CacheStep(uid, scene, self.config.model.connect.supplier, history_tokens(context.messages))
 
     def _prepare_round_toolset(self) -> ToolSet | None:
         """为当前对话轮次创建独立的工具集合副本
@@ -179,8 +192,7 @@ class ChatBasics(ABC):
     def _log_cache_hit(uid: str, response, log) -> None:
         """打印本轮前缀缓存命中率
 
-        上游 usage 里的 prompt_tokens_details.cached_tokens 是唯一可信的
-        缓存命中口径；此前只存了 prompt/completion/total，命中率无从观测。
+        兼容旧日志，只代表最终响应。统计完整请求请使用 cache_http 事件。
 
         Args:
             uid: 本轮请求标识
@@ -190,11 +202,12 @@ class ChatBasics(ABC):
         metadata = getattr(response, "metadata", None) or {}
         prompt_tokens = metadata.get("prompt_tokens") or 0
         details = metadata.get("prompt_tokens_details") or {}
-        cached = details.get("cached_tokens") or 0
-        if not prompt_tokens:
+        cached = details.get("cached_tokens")
+        if not prompt_tokens or cached is None:
             return
         log.info(
-            f"[{uid}]前缀缓存命中 {cached}/{prompt_tokens} = {cached / prompt_tokens:.2%}"
+            f"[{uid}]前缀缓存命中 {cached}/{prompt_tokens} = {cached / prompt_tokens:.2%}",
+            extra={"file_only": True},  # 终端已按 HTTP 请求显示，保留旧文件日志供历史对照。
         )
 
     def _static_system_prompt(self, preset_name: str) -> str:
@@ -574,7 +587,8 @@ class GroupChat(ChatBasics):
             # "use_tools" : self.use_tools_conduct,
         }
         
-        if self.config.model.connect.user_global_context:
+        self._user_global_context: bool = bool(self.config.model.connect.user_global_context)
+        if self._user_global_context:
             self.get_context = lambda group_id,user_id : self.chat_manager.get_private_context(user_id)
         else:
             self.get_context = lambda group_id,user_id : self.chat_manager.get_group_context(group_id)
@@ -617,12 +631,15 @@ class GroupChat(ChatBasics):
         
         request: GenerationRequestSimplify = replace(
             self.template_request_simplify,
+            cache_step=self._cache_step(uid, "group", original_context),
+            align_speech_schema=self._align_speech,
             increment_messages=[message_builder.build()],
             messages=original_context.get_messages(
                 inject_text=self._static_system_prompt("group_chat")
             ),
             message_data=event,
             tool_json=round_toolset,
+            user_id=derive_chat_api_user_id(group_id, user_id, self._user_global_context),
         )
         
         response = await self._request_model_with_fallback_(
@@ -703,7 +720,9 @@ class GroupChat(ChatBasics):
         else:
             original_context.total_tokens = original_context.count_estimate_tokens()
         
-        if truncated_context := original_context.record_validity_check():
+        if self._history_high:
+            await compact_history(original_context, self._history_high, self.memory_system.summarize_context, self.log, uid)
+        elif truncated_context := original_context.record_validity_check():
             try:
                 if summarize_context := await self.memory_system.summarize_context(str(truncated_context)):
                     original_context.messages.insert(
@@ -782,10 +801,13 @@ class GroupChat(ChatBasics):
 
         request: GenerationRequestSimplify = replace(
             self.template_request_simplify,
+            cache_step=self._cache_step(uid, "scheduled", original_context),
+            align_speech_schema=self._align_speech,
             increment_messages=[message_builder.build()],
             messages=original_context.get_messages(inject_text=group_static_system),
             message_data=event,
             tool_json=round_toolset,
+            user_id=derive_chat_api_user_id(group_id, user_id, self._user_global_context),
         )
         
         response = await self._request_model_with_fallback_(
@@ -857,7 +879,9 @@ class GroupChat(ChatBasics):
         else:
             original_context.total_tokens = original_context.count_estimate_tokens()
             
-        if truncated_context := original_context.record_validity_check():
+        if self._history_high:
+            await compact_history(original_context, self._history_high, self.memory_system.summarize_context, self.log, uid)
+        elif truncated_context := original_context.record_validity_check():
             try:
                 if summarize_context := await self.memory_system.summarize_context(str(truncated_context)):
                     original_context.messages.insert(
@@ -1366,12 +1390,15 @@ class PrivateChat(ChatBasics):
 
         request: GenerationRequestSimplify = replace(
             self.template_request_simplify,
+            cache_step=self._cache_step(uid, "private", original_context),
+            align_speech_schema=self._align_speech,
             increment_messages=[message_builder.build()],
             messages=original_context.get_messages(
                 inject_text=self._static_system_prompt("private_chat")
             ),
             message_data=event,
             tool_json=round_toolset,
+            user_id=derive_chat_api_user_id(None, user_id, True),
         )
 
         response = await self._request_model_with_fallback_private_(
@@ -1447,7 +1474,9 @@ class PrivateChat(ChatBasics):
         else:
             original_context.total_tokens = original_context.count_estimate_tokens()
 
-        if truncated_context := original_context.record_validity_check():
+        if self._history_high:
+            await compact_history(original_context, self._history_high, self.memory_system.summarize_context, self.log, uid)
+        elif truncated_context := original_context.record_validity_check():
             try:
                 if summarize_context := await self.memory_system.summarize_context(str(truncated_context)):
                     original_context.messages.insert(

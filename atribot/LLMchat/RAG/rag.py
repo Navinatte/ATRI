@@ -1,6 +1,8 @@
 # from atribot.common import common
-from typing import overload
+from collections.abc import Mapping
+from typing import Any, overload
 
+from atribot.common_utils import MEMORY_API_USER_ID
 from atribot.core.service_container import container
 from atribot.LLMchat.model_api.ai_connection_manager import LLMConnectionManager
 from atribot.LLMchat.model_api.universal_async_llm_api import universal_ai_api
@@ -50,16 +52,33 @@ class RAGManager:
         
         
     @overload
-    async def calculate_embedding(self, document: str) -> list[float]: ...
+    async def calculate_embedding(
+        self,
+        document: str,
+        headers: Mapping[str, Any] | None = None,
+        user_id: str | None = None,
+    ) -> list[float]: ...
 
     @overload
-    async def calculate_embedding(self, document: list[str]) -> list[list[float]]: ...
+    async def calculate_embedding(
+        self,
+        document: list[str],
+        headers: Mapping[str, Any] | None = None,
+        user_id: str | None = None,
+    ) -> list[list[float]]: ...
 
-    async def calculate_embedding(self, document: str | list[str]) -> list[list[float]] | list[float]:
+    async def calculate_embedding(
+        self,
+        document: str | list[str],
+        headers: Mapping[str, Any] | None = None,
+        user_id: str | None = None,
+    ) -> list[list[float]] | list[float]:
         """用嵌入式模型把文本转换成向量
 
         Args:
             document (str | list[str]): 要转换成向量的文本,或是要批量转换的文本列表
+            headers: 覆盖供应商配置的自定义请求头
+            user_id: 请求侧 user_id，用于解析自定义头占位符
 
         Returns:
             单条 str 输入 -> list[float]（单个向量）
@@ -69,7 +88,9 @@ class RAGManager:
             model=self.embedding_model,
             input=document,
             dimensions=self.dimensions,
-            encoding="float"
+            encoding="float",
+            headers=headers,
+            user_id=user_id,
         )
         
         
@@ -132,7 +153,9 @@ class RAGManager:
         text_list = self.Split_text(document)
         await self.vector_store.add_to_knowledge_base(
             text_list = text_list,
-            embedding_list = await self.calculate_embedding(text_list)
+            embedding_list = await self.calculate_embedding(
+                text_list, user_id=MEMORY_API_USER_ID
+            )
         )
 
 

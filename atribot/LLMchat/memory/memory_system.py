@@ -1,5 +1,6 @@
+from collections.abc import Mapping
 from logging import Logger
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from asyncpg import Record
 
@@ -51,41 +52,98 @@ class MemorySystem:
         )
         """记忆整理"""
 
-    async def extract_stored_message(self, messages: List[Dict[str, str]], user_id: int | str) -> None:
+    async def extract_stored_message(
+        self,
+        messages: List[Dict[str, str]],
+        user_id: int | str,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> None:
         """提取并存储私聊记忆"""
-        await self.extractor.extract_stored_message(messages, user_id)
+        await self.extractor.extract_stored_message(messages, user_id, headers=headers)
 
-    async def extract_stored_group_message(self, messages_str: str, bot_id: int | str, group_id: int | str) -> None:
+    async def extract_stored_group_message(
+        self,
+        messages_str: str,
+        bot_id: int | str,
+        group_id: int | str,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> None:
         """提取并存储群聊记忆（基础版本）"""
-        await self.extractor.extract_stored_group_message(messages_str, bot_id, group_id)
+        await self.extractor.extract_stored_group_message(messages_str, bot_id, group_id, headers=headers)
 
-    async def extract_stored_group_message_advanced(self, messages_str: str, bot_id: int | str, group_id: int | str) -> None:
+    async def extract_stored_group_message_advanced(
+        self,
+        messages_str: str,
+        bot_id: int | str,
+        group_id: int | str,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> None:
         """提取并存储群聊记忆（带召回过滤与更新合并）"""
-        await self.extractor.extract_stored_group_message_advanced(messages_str, bot_id, group_id)
+        await self.extractor.extract_stored_group_message_advanced(
+            messages_str, bot_id, group_id, headers=headers
+        )
 
-    async def extract_and_summarize_facts(self, message: str) -> List[str | None]:
+    async def extract_and_summarize_facts(
+        self,
+        message: str,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> List[str | None]:
         """从输入文本提取结构化事实列表"""
-        return await self.extractor.extract_and_summarize_facts(message)
+        return await self.extractor.extract_and_summarize_facts(message, headers=headers)
 
-    async def extract_and_summarize_group_facts(self, message: str, bot_id: int | str) -> Dict:
+    async def extract_and_summarize_group_facts(
+        self,
+        message: str,
+        bot_id: int | str,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> Dict:
         """从群聊文本提取结构化个人记忆与群话题"""
-        return await self.extractor.extract_and_summarize_group_facts(message, bot_id)
+        return await self.extractor.extract_and_summarize_group_facts(message, bot_id, headers=headers)
 
-    async def summarize_context(self, context: str) -> str:
+    async def summarize_context(
+        self,
+        context: str,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> str:
         """对上下文进行压缩总结"""
-        return await self.extractor.summarize_context(context)
+        return await self.extractor.summarize_context(context, headers=headers)
 
-    async def request_return_json_content(self, message: str, play_role: str) -> Dict:
+    async def request_return_json_content(
+        self,
+        message: str,
+        play_role: str,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> Dict:
         """以 JSON 形式请求并返回模型输出"""
-        return await self.extractor.request_return_json_content(message, play_role)
+        return await self.extractor.request_return_json_content(message, play_role, headers=headers)
 
-    async def query_recently_memory(self, text: str, limit: int = 5) -> list[Record]:
+    async def query_recently_memory(
+        self,
+        text: str,
+        limit: int = 5,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> list[Record]:
         """按语义相似度查询近期记忆"""
-        return await self.retriever.query_recently_memory(text, limit)
+        return await self.retriever.query_recently_memory(text, limit, headers=headers)
 
-    async def query_user_recently_memory(self, user_id: int, text: str, limit: int = 5) -> list[Record]:
+    async def query_user_recently_memory(
+        self,
+        user_id: int,
+        text: str,
+        limit: int = 5,
+        *,
+        headers: Mapping[str, Any] | None = None,
+    ) -> list[Record]:
         """按语义相似度查询指定用户的近期记忆"""
-        return await self.retriever.query_user_recently_memory(user_id, text, limit)
+        return await self.retriever.query_user_recently_memory(user_id, text, limit, headers=headers)
 
     async def query_memories(
         self,

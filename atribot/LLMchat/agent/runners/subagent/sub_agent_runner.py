@@ -206,12 +206,20 @@ class SubAgentRunner(BaseAgentRunner):
                 }
                 if tools is not None:
                     payload["tools"] = tools
+                # user_id 是否写入请求体由 model_api 侧开关决定(部分上游不支持该字段)
                 api_reply = await model_api.generate_json_ample(
-                    model=model, remainder=payload
+                    model=model,
+                    remainder=payload,
+                    headers=self.agent_data.headers,
+                    user_id=self.agent_data.user_id,
                 )
             else:
                 api_reply = await model_api.generate_text_tools(
-                    model=model, messages=messages, tools=tools or []
+                    model=model,
+                    messages=messages,
+                    tools=tools or [],
+                    user_id=self.agent_data.user_id,
+                    headers=self.agent_data.headers,
                 )
 
             self.log.debug(f"LLM response: {api_reply}")
@@ -256,6 +264,7 @@ class SubAgentRunner(BaseAgentRunner):
         }
         if tools is not None:
             payload["tools"] = tools
+        # user_id 是否写入请求体由 model_api 侧开关决定(部分上游不支持该字段)
 
         #流式状态
         reasoning_content = ""
@@ -266,7 +275,11 @@ class SubAgentRunner(BaseAgentRunner):
         # 用于跟踪已产出 ToolCallStartChunk 的工具(按 index 记录工具名)
         _started_tool_names: Dict[int, str] = {}
 
-        async for chunk in model_api.client_post_stream(payload):
+        async for chunk in model_api.client_post_stream(
+            payload,
+            headers=self.agent_data.headers,
+            user_id=self.agent_data.user_id,
+        ):
             chunk:ChatCompletionChunk
             
             choices = chunk.get("choices")

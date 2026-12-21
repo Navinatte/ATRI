@@ -3,7 +3,7 @@ import base64
 import os
 import shutil
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Callable
 
@@ -133,7 +133,7 @@ class MediaConvertResult:
         mime: 完整 MIME 类型(如 'audio/mp3'、'image/jpeg'、'video/mp4')
         converted: 是否成功转换/压缩为目标格式(True=成功, False=保持原始格式)
     """
-    data: str
+    data: str = field(repr=False)
     fmt: str
     mime: str
     converted: bool

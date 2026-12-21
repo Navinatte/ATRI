@@ -1,5 +1,6 @@
 import time
 
+from atribot.common_utils import MEMORY_API_USER_ID
 from atribot.core.service_container import container
 from atribot.LLMchat.memory.memory_system import MemorySystem
 from atribot.LLMchat.RAG.vector_store import MemoryCategory
@@ -49,7 +50,9 @@ async def main(
     importance: int = 5,
     credibility: int = 5,
 ):
-    event_vector = str(await memory_system.rag.calculate_embedding(content_text))
+    event_vector = str(
+        await memory_system.rag.calculate_embedding(content_text, user_id=MEMORY_API_USER_ID)
+    )
 
     if user_id:
         await memory_system.vector_store.storage(

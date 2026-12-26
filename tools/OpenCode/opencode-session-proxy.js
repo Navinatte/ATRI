@@ -20,6 +20,10 @@
  *   3. 原样透传：Authorization、流式 SSE、工具调用、错误响应都不做改写
  *      （仅在模型名带 opencode-go/ 前缀时去掉前缀）。
  *   4. 诊断日志：打印模型、会话 ID、状态码、耗时，方便确认头已生效。
+ *   5. 参数兼容：按模型能力移除不支持的 temperature / top_p / top_k。
+ *      例如 kimi-k3.2-flash 的 capabilities.temperature=false（只允许 1），
+ *      Copilot 带其它值会触发上游 400:
+ *        invalid temperature: only 1 is allowed for this model
  *
  * 使用方法:
  *   node opencode-session-proxy.js
@@ -291,6 +295,147 @@ function deriveSession(body) {
 }
 
 /* ------------------------------------------------------------------ */
+/* 模型能力目录（采样参数兼容）                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 部分模型在 /v1/models 的能力元数据里标明 temperature / top_p / top_k 不受支持，
+ * 例如 kimi-k3.2-flash 的 capabilities.temperature=false。
+ * 这类模型只接受 provider 默认值（Kimi 系为 temperature=1），Copilot 若带上
+ * 其它值，上游会返回:
+ *   400 invalid_request_error: invalid temperature: only 1 is allowed for this model
+ *
+ * 处理方式：周期性拉取 <base>/v1/models 的 capabilities，把「模型不支持、但请求里
+ * 实际带了」的采样参数删掉，让上游回落到默认值（与 OpenCode 自己的行为一致）。
+ */
+const MODEL_CATALOG_SUCCESS_TTL_MS = 10 * 60 * 1000;
+const MODEL_CATALOG_FAILURE_RETRY_MS = 60 * 1000;
+const MODEL_CATALOG_TIMEOUT_MS = 8000;
+
+/** plan -> { at, ok, byId: Map<modelId, capabilities> } */
+const catalogCache = new Map();
+/** plan -> 正在进行的拉取 Promise，避免并发请求重复拉目录 */
+const catalogInflight = new Map();
+
+/** 会按模型能力决定去留的采样参数（键名与 capabilities 字段一致） */
+const SAMPLING_PARAM_FIELDS = ['temperature', 'top_p', 'top_k'];
+/** Gemini 请求形状里对应的字段名 */
+const GEMINI_SAMPLING_FIELD = { temperature: 'temperature', top_p: 'topP', top_k: 'topK' };
+
+/** 向上游发一个 GET 并解析 JSON（用于拉取模型目录） */
+function fetchJsonFromUpstream(urlPath, authHeader) {
+  return new Promise((resolve, reject) => {
+    const catalogReq = UPSTREAM_MODULE.request({
+      hostname: UPSTREAM_HOST,
+      port: UPSTREAM_PORT,
+      protocol: UPSTREAM_URL.protocol,
+      method: 'GET',
+      path: urlPath,
+      agent: UPSTREAM_AGENT,
+      headers: {
+        accept: 'application/json',
+        'accept-encoding': 'identity',
+        'user-agent': 'opencode-session-proxy/1.0',
+        ...(authHeader ? { authorization: authHeader } : {}),
+      },
+    }, res => {
+      if ((res.statusCode || 0) < 200 || (res.statusCode || 0) >= 300) {
+        res.resume();
+        reject(new Error(`HTTP ${res.statusCode}`));
+        return;
+      }
+      const chunks = [];
+      res.on('data', chunk => chunks.push(chunk));
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+        } catch (err) {
+          reject(new Error(`JSON 解析失败: ${err.message}`));
+        }
+      });
+      res.on('error', reject);
+    });
+    catalogReq.setTimeout(MODEL_CATALOG_TIMEOUT_MS, () => catalogReq.destroy(new Error('请求超时')));
+    catalogReq.on('error', reject);
+    catalogReq.end();
+  });
+}
+
+/** 拉取指定套餐的模型能力目录；失败返回 null（调用方降级到内置规则） */
+async function getModelCatalog(plan, authHeader) {
+  const cached = catalogCache.get(plan);
+  if (cached) {
+    const ttl = cached.ok ? MODEL_CATALOG_SUCCESS_TTL_MS : MODEL_CATALOG_FAILURE_RETRY_MS;
+    if (Date.now() - cached.at < ttl) return cached.byId;
+  }
+  if (catalogInflight.has(plan)) return catalogInflight.get(plan);
+
+  const task = (async () => {
+    try {
+      const data = await fetchJsonFromUpstream(`${PLANS[plan].base}/v1/models`, authHeader);
+      const byId = new Map();
+      for (const item of Array.isArray(data?.data) ? data.data : []) {
+        if (item && typeof item.id === 'string' && item.capabilities) byId.set(item.id, item.capabilities);
+      }
+      if (byId.size === 0) throw new Error('模型列表为空');
+      catalogCache.set(plan, { at: Date.now(), ok: true, byId });
+      return byId;
+    } catch (err) {
+      console.warn(`[proxy] 获取模型能力列表失败 (${plan}): ${err.message}，临时使用内置兼容规则`);
+      catalogCache.set(plan, { at: Date.now(), ok: false, byId: new Map() });
+      return null;
+    } finally {
+      catalogInflight.delete(plan);
+    }
+  })();
+
+  catalogInflight.set(plan, task);
+  return task;
+}
+
+/** 模型目录不可用时的兜底：已知不支持采样参数的模型族 */
+function fallbackCapabilities(model) {
+  if (/^kimi-k3(?:[.\-]|$)/i.test(model)) return { temperature: false, top_p: false, top_k: false };
+  return null;
+}
+
+/**
+ * 删除请求体中当前模型不支持的采样参数。
+ * 直接原地修改 body，返回被删掉的字段名列表（用于日志）。
+ */
+async function sanitizeUnsupportedSamplingParams(body, model, plan, authHeader) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || !model) return [];
+
+  const byId = await getModelCatalog(plan, authHeader);
+  const capabilities = byId?.get(model) || fallbackCapabilities(model);
+  if (!capabilities) return [];
+
+  const removed = [];
+
+  for (const field of SAMPLING_PARAM_FIELDS) {
+    if (capabilities[field] !== false) continue;
+    if (Object.prototype.hasOwnProperty.call(body, field)) {
+      delete body[field];
+      removed.push(field);
+    }
+  }
+
+  // Gemini 形状: generationConfig.temperature / topP / topK
+  const generationConfig = body.generationConfig;
+  if (generationConfig && typeof generationConfig === 'object' && !Array.isArray(generationConfig)) {
+    for (const field of SAMPLING_PARAM_FIELDS) {
+      const key = GEMINI_SAMPLING_FIELD[field];
+      if (capabilities[field] === false && Object.prototype.hasOwnProperty.call(generationConfig, key)) {
+        delete generationConfig[key];
+        removed.push(`generationConfig.${key}`);
+      }
+    }
+  }
+
+  return removed;
+}
+
+/* ------------------------------------------------------------------ */
 /* 请求处理                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -400,6 +545,18 @@ async function handleProxy(req, res, url, upstream) {
     model = model.replace(/^(?:opencode-go|opencode)\//i, '');
     json.model = model;
     bodyChanged = true;
+  }
+
+  // 按模型能力移除不支持的采样参数。
+  // 典型场景：kimi-k3.2-flash 只允许 temperature=1，Copilot 传 0/0.2 等会 400。
+  if (json && typeof json === 'object' && !Array.isArray(json)) {
+    const removedParams = await sanitizeUnsupportedSamplingParams(
+      json, model, upstream.plan, req.headers.authorization
+    );
+    if (removedParams.length > 0) {
+      bodyChanged = true;
+      console.log(`[proxy] 已移除 ${model} 不支持的参数: ${removedParams.join(', ')}`);
+    }
   }
 
   // 客户端自带 x-opencode-session 时优先尊重（例如用 requestHeaders 静态注入）
@@ -583,6 +740,16 @@ server.headersTimeout = 60_000;
 
 server.on('clientError', (err, socket) => {
   if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');
+});
+
+server.on('error', err => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`[proxy] 端口 ${PROXY_PORT} 已被占用：可能已经有一个代理实例在运行。`);
+    console.error('[proxy] 请先关闭旧窗口（或在任务管理器结束旧的 node 进程），或设置 PROXY_PORT 换一个端口。');
+  } else {
+    console.error(`[proxy] 启动失败: ${err.message}`);
+  }
+  process.exit(1);
 });
 
 server.listen(PROXY_PORT, PROXY_HOST, () => {

@@ -53,6 +53,23 @@ Copilot 只支持在模型配置里写**静态** `requestHeaders`，无法按会
 4. **日志**
    每条请求打印模型、会话 ID、状态码、耗时，方便确认头已生效。
 
+5. **采样参数兼容**
+   按 `/v1/models` 返回的模型能力（`capabilities.temperature` / `top_p` / `top_k`）自动移除模型不支持的采样参数。
+   例如 `kimi-k3.2-flash` 的 `capabilities.temperature` 为 `false`（只允许默认值 1），Copilot 若传
+   `temperature: 0.2` 会触发上游：
+
+   ```text
+   400 invalid_request_error: invalid temperature: only 1 is allowed for this model
+   ```
+
+   代理删掉该字段后由上游使用默认值，日志会提示：
+
+   ```text
+   [proxy] 已移除 kimi-k3.2-flash 不支持的参数: temperature, top_p
+   ```
+
+   模型能力列表缓存 10 分钟；拉取失败时用内置规则（`kimi-k3*` 系列）兜底。支持的模型（如 `deepseek-v4.1-flash`）参数原样透传。
+
 ## 三、快速开始
 
 1. 确认已安装 Node.js 18+（推荐 22+）：
@@ -157,6 +174,12 @@ API Key 没填或填错。Key 在 [OpenCode Console](https://opencode.ai/console
 **Q: 报 403 `OpenCode Go subscription required`？**
 
 这个 Key 所属的 workspace 没有有效的 Go 订阅，或者该模型被隐私/地区设置限制（例如 DeepSeek 系列需要在 Settings › Privacy 里把 Regions 设为 **Global**）。
+
+**Q: 报 `invalid temperature: only 1 is allowed for this model`？**
+
+出现在 `kimi-k3.2-flash` 等 Kimi 推理模型（`kimi-k3` 系）。这类模型只接受默认 temperature（1），Copilot 却会带上自己的值。
+当前版本的代理会按模型能力自动移除 `temperature` / `top_p` / `top_k`，确认代理日志里有 `已移除 kimi-k3.2-flash 不支持的参数: temperature` 即可。
+如果日志里没有这行，说明请求没走代理或还在用旧版本脚本。
 
 **Q: 端口 3002 被占用？**
 

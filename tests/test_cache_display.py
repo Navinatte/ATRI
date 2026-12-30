@@ -74,7 +74,7 @@ async def test_real_handlers_keep_raw_events_out_of_terminal(tmp_path, monkeypat
         ctx = Context(user_max_record=2)
         for _ in range(5):
             ctx.add_user_message("hello")
-            ctx.add_assistant_message("ok")
+            ctx.add_assistant_message("答" * 300)
         assert await compact_history(ctx, 500, AsyncMock(return_value="摘要"), logger, uid)
         logger.info("普通日志")
     finally:
@@ -88,6 +88,7 @@ async def test_real_handlers_keep_raw_events_out_of_terminal(tmp_path, monkeypat
         assert f"\x1b[{code}m[缓存] {status}\x1b[0m" in terminal
     assert terminal.count("[缓存]") == 4
     assert "[历史] 压缩完成" in terminal and "普通日志" in terminal
+    assert "旧摘要 0 + 窗口外 573 → 6 tokens" in terminal and "完整保留最近 2 轮" in terminal
     assert all(s not in terminal for s in ("cache_http", "cache_history", uid, "前缀缓存命中", "session"))
     assert re.search(r"\d\d:\d\d:\d\d .*1,500/2,000 .*群聊·首轮", terminal)
 

@@ -33,7 +33,7 @@ from atribot.core.type.chat_message_types import (
 from atribot.core.type.context_types import Context, MessageBuilder
 from atribot.core.type.onebot_event_types import GroupMessageEvent
 from atribot.LLMchat.emoji_system import EmojiCore
-from atribot.LLMchat.history_compaction import compact_history, history_tokens
+from atribot.LLMchat.history_compaction import compact_history, history_threshold, history_tokens
 from atribot.LLMchat.LLM_supervisor import (
     GenerationRequestSimplify,
     GenerationResponse,
@@ -116,8 +116,7 @@ class ChatBasics(ABC):
         self.log: Logger = log
         self.build_prompt = build_prompt()
         # Opt in independently. Leave existing history and tool policy intact by default.
-        high = config.ai_chat.get("cache_history_high_tokens")
-        self._history_high = high if type(high) is int and high > 0 else 0
+        self._history_high = history_threshold(config.ai_chat)
         self._align_speech = (
             config.model.connect.user_global_context
             and config.ai_chat.get("cache_align_speech_schema") is True

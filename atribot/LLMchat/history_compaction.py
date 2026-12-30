@@ -1,4 +1,4 @@
-"""Compact persistent chat history in complete turns, outside the current request."""
+"""历史依次为旧摘要、窗口外原文、最近 N 轮。只合并前两段，不改写近期对话。"""
 
 import json
 from dataclasses import dataclass
@@ -8,11 +8,22 @@ from atribot.core.type.context_types import Context
 
 
 @dataclass(frozen=True)
-class Plan:
+class HistoryWindow:
     cut: int
-    tokens: int
-    turns: int
-    summary_budget: int
+    kept_turns: int
+    overflow_turns: int
+    summary_tokens: int
+    overflow_tokens: int
+
+    @property
+    def pending_tokens(self) -> int:
+        return self.summary_tokens + self.overflow_tokens
+
+
+def history_threshold(ai_chat: dict) -> int:
+    """没有启用分段压缩时沿用原有的历史管理方式。"""
+    high = ai_chat.get("cache_history_high_tokens")
+    return high if type(high) is int and high > 0 else 0
 
 
 def history_tokens(messages: list[dict]) -> int:
@@ -25,33 +36,27 @@ def history_tokens(messages: list[dict]) -> int:
     return total
 
 
-def plan_cut(messages: list[dict], max_turns: int, high: int) -> Plan | None:
-    """Keep a suffix from a user boundary. Never detach tool results or drop the newest turn."""
-    if high <= 0 or not messages:
-        return None
+def history_window(messages: list[dict], max_turns: int) -> HistoryWindow:
+    """每条 user 开启一轮，包含其后所有助手、工具消息。兼容数据库已有的头部摘要。"""
     starts = [i for i, m in enumerate(messages) if m.get("role") == "user"]
-    if len(starts) < 2:
+    kept = min(len(starts), max_turns) if max_turns > 0 else len(starts)
+    first = starts[0] if starts else len(messages)
+    cut = starts[-kept] if kept else first
+    return HistoryWindow(
+        cut=cut, kept_turns=kept, overflow_turns=len(starts) - kept,
+        summary_tokens=history_tokens(messages[:first]),
+        overflow_tokens=history_tokens(messages[first:cut]),
+    )
+
+
+def plan_cut(messages: list[dict], max_turns: int, high: int) -> HistoryWindow | None:
+    """达到阈值时合并全部溢出轮次。没有新溢出时不反复改写摘要。"""
+    if high <= 0 or max_turns <= 0:
         return None
-    total = history_tokens(messages)
-    if total <= high and (max_turns <= 0 or len(starts) <= max_turns):
-        return None
-    low = high * 3 // 5
-    reserve = min(1200, max(1, low // 5))
-    budget = low - reserve - 5
-    turn_target = max(1, max_turns * 3 // 5) if max_turns > 0 else len(starts)
-    cut = len(messages)
-    for count, start in enumerate(reversed(starts)):
-        if count >= turn_target:
-            break
-        cost = history_tokens(messages[start:cut])
-        if count and cost > budget:
-            break
-        cut = start
-        budget -= cost
-    # Do not spend an API call rewriting just a leading summary.
-    if cut <= starts[0]:
-        return None
-    return Plan(cut, total, len(starts), reserve)
+    window = history_window(messages, max_turns)
+    if window.overflow_turns and window.pending_tokens >= high:
+        return window
+    return None
 
 
 def _summarizable(messages):
@@ -73,8 +78,12 @@ def _summarizable(messages):
     return json.dumps(records, ensure_ascii=False, separators=(",", ":"))
 
 
-def _bounded(text: str, budget: int) -> str:
-    text = text.strip()[:2000]
+def _bounded(text: str, high: int) -> str:
+    """摘要本身含消息开销也必须严格小于阈值。"""
+    budget = high - 1 - history_tokens([{"role": "assistant", "content": ""}])
+    if budget < 0:
+        return ""
+    text = text.strip()
     if estimate_tokens(text) <= budget:
         return text
     lo, hi = 0, len(text)
@@ -84,7 +93,7 @@ def _bounded(text: str, budget: int) -> str:
             lo = mid
         else:
             hi = mid - 1
-    return text[:lo]
+    return text[:lo].rstrip()
 
 
 async def compact_history(ctx: Context, high: int, summarize, log, step: str) -> bool:
@@ -96,14 +105,15 @@ async def compact_history(ctx: Context, high: int, summarize, log, step: str) ->
         )
         return False
     async with ctx.async_lock:
-        before = list(ctx.messages)
-        role = ctx.play_role
-        plan = plan_cut(before, ctx.user_max_record, high)
+        max_turns = ctx.user_max_record
+        plan = plan_cut(ctx.messages, max_turns, high)
         if not plan:
             return False
+        before = list(ctx.messages)
+        role = ctx.play_role
         try:
             text = await summarize(_summarizable(before[:plan.cut]))
-            text = _bounded(text, plan.summary_budget) if isinstance(text, str) else ""
+            text = _bounded(text, high) if isinstance(text, str) else ""
         except Exception as exc:
             log.warning(
                 "cache_history step=%s state=error type=%s", step, type(exc).__name__,
@@ -117,20 +127,27 @@ async def compact_history(ctx: Context, high: int, summarize, log, step: str) ->
             )
             return False
         # A clear, restore or role switch while awaiting the API must win.
-        if (ctx.play_role != role or len(ctx.messages) < len(before)
+        if (ctx.play_role != role or ctx.user_max_record != max_turns or len(ctx.messages) < len(before)
                 or any(m is not ctx.messages[i] for i, m in enumerate(before))):
             log.info(
                 "cache_history step=%s state=stale", step,
                 extra={"console_brief": ("info", "[历史] 跳过压缩", "上下文已变化，丢弃旧摘要")},
             )
             return False
-        ctx.messages[:plan.cut] = [{"role": "assistant", "content": text}]
-        after = history_tokens(ctx.messages)
+        summary = {"role": "assistant", "content": text}
+        ctx.messages[:plan.cut] = [summary]
+        summary_tokens = history_tokens([summary])
+        retained = history_tokens(ctx.messages[1:])
         log.info(
-            "cache_history step=%s state=commit turns=%s removed_messages=%s before_est=%s after_est=%s",
-            step, plan.turns, plan.cut, plan.tokens, after,
+            "cache_history step=%s state=commit turns=%s removed_messages=%s before_est=%s after_est=%s "
+            "kept_turns=%s overflow_turns=%s summary_est=%s overflow_est=%s new_summary_est=%s high=%s",
+            step, plan.kept_turns + plan.overflow_turns, plan.cut,
+            plan.pending_tokens + retained, summary_tokens + retained,
+            plan.kept_turns, plan.overflow_turns, plan.summary_tokens, plan.overflow_tokens, summary_tokens, high,
             extra={"console_brief": (
-                "info", "[历史] 压缩完成", f"约 {plan.tokens:,} → {after:,} tokens | 已归纳 {plan.cut} 条消息",
+                "info", "[历史] 压缩完成",
+                f"旧摘要 {plan.summary_tokens:,} + 窗口外 {plan.overflow_tokens:,} → {summary_tokens:,} tokens"
+                f" | 完整保留最近 {plan.kept_turns} 轮",
             )},
         )
         return True

@@ -6,6 +6,8 @@ from atribot.core.command.async_permissions_management import PermissionsManagem
 from atribot.core.command.command_parsing import CommandSystem
 from atribot.core.service_container import container
 from atribot.core.type.bot_types import MessageEventEnvelope
+from atribot.core.type.context_types import Context
+from atribot.LLMchat.history_compaction import history_threshold, history_tokens, history_window
 from atribot.LLMchat.memory.user_info_system import UserSystem
 
 
@@ -20,7 +22,9 @@ class AIContextCommands:
         self.user_system: UserSystem = container.get("UserSystem")
         self.log: Logger = container.get_by_type(Logger).getChild("AICmd")
         
-        self.user_global_context:bool = container.get("config").model.connect.user_global_context
+        config = container.get("config")
+        self.user_global_context:bool = config.model.connect.user_global_context
+        self._history_high = history_threshold(config.ai_chat)
         
         self._register_command()
     
@@ -346,6 +350,23 @@ class AIContextCommands:
             
         await self.send_message.send_group_msg(group_id, message)
     
+    def _history_info(self, context: Context) -> str:
+        """与压缩器共用分段和估算方式，区分实时群消息、对话轮数和上次 API 用量。"""
+        if not self._history_high or context.user_max_record <= 0:
+            return (
+                f"对话消息共 {len(context.messages)} 条，预计 {context.count_estimate_tokens():,} tokens\n"
+                f"上次响应用量 {context.total_tokens:,} tokens\n"
+            )
+        window = history_window(context.messages, context.user_max_record)
+        recent = history_tokens(context.messages[window.cut:])
+        return (
+            f"上次摘要约 {window.summary_tokens:,} tokens\n"
+            f"窗口外原文 {window.overflow_turns} 轮，约 {window.overflow_tokens:,} tokens\n"
+            f"完整保留 {window.kept_turns}/{context.user_max_record} 轮，约 {recent:,} tokens\n"
+            f"压缩进度（摘要 + 窗口外原文）约 {window.pending_tokens:,}/{self._history_high:,} tokens\n"
+            f"上次响应用量 {context.total_tokens:,} tokens\n"
+        )
+
     async def _handle_context_info(self, group_id: int, target:str, user_id:int):
         """处理查看上下文信息"""
         current_group_id = group_id
@@ -360,11 +381,6 @@ class AIContextCommands:
         context = group_context.chat_context
         current_role = group_context.play_roles
         
-        message_count = len(context.messages)
-        max_messages = group_context.chat_context.user_max_record
-        
-        usage_percentage = (message_count / max_messages * 100) if max_messages > 0 else 0
-        
         message = "📊 当前群状态：\n"
         message += f"最后消息处理时间: {time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(group_context.last_msg_at))}\n"
         message += f"是否启用主动发言: {group_context.initiative_chat}\n"
@@ -373,24 +389,11 @@ class AIContextCommands:
         message += f"last_msg_at: {group_context.LLM_chat_decision_parameters.last_msg_at}\n"
         message += f"时间窗口统计时间: {group_context.time_window.window_seconds}/s\n"
         message += f"时间窗口统计范围内消息数量: {group_context.time_window.get()}\n"
-        message += f"未总结计数: {group_context.summarize_message_count}\n\n"
+        message += f"实时群消息 {len(group_context.messages)}/{group_context.group_max_record} 条\n"
+        message += f"群消息未总结计数 {group_context.summarize_message_count}\n\n"
         
         message += f"当前群聊角色：{current_role}\n"
-        message += f"群聊消息数量：{message_count}/{max_messages} ({usage_percentage:.1f}%)\n"
-        message += f"预计群聊上下文token: {context.count_estimate_tokens()}\n"
-        message += f"上次响应token: {context.total_tokens}\n"
-        
-        if usage_percentage < 150:
-            status_icon = "🟢"
-            status_text = "正常"
-        elif usage_percentage < 200:
-            status_icon = "🟡" 
-            status_text = "接近上限"
-        else:
-            status_icon = "🔴"
-            status_text = "已满（将自动清理旧消息）"
-        
-        message += f"上下文状态：{status_icon} {status_text}\n"
+        message += self._history_info(context)
         message += "\n💡 使用 /chat reset 可重置上下文"
         
         await self.send_message.send_group_merge_text(
@@ -414,11 +417,6 @@ class AIContextCommands:
         context = private_context.chat_context
         current_role = private_context.play_roles
         
-        message_count = len(context.messages)
-        max_messages = private_context.chat_context.user_max_record
-        
-        usage_percentage = (message_count / max_messages * 100) if max_messages > 0 else 0
-        
         message = "📊 当前群状态：\n"
         message += f"最后消息处理时间: {time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(group_context.last_msg_at))}\n"
         message += f"是否启用主动发言: {group_context.initiative_chat}\n"
@@ -427,26 +425,13 @@ class AIContextCommands:
         message += f"last_msg_at: {group_context.LLM_chat_decision_parameters.last_msg_at}\n"
         message += f"时间窗口统计时间: {group_context.time_window.window_seconds}/s\n"
         message += f"时间窗口统计范围内消息数量: {group_context.time_window.get()}\n"
-        message += f"未总结计数: {group_context.summarize_message_count}\n\n"
+        message += f"实时群消息 {len(group_context.messages)}/{group_context.group_max_record} 条\n"
+        message += f"群消息未总结计数 {group_context.summarize_message_count}\n\n"
         
         message += "✴全局上下文已启动,可为每个人配置单独的上下文\n"
         message += f"{user_id}上下文状态:\n"
         message += f"上下文角色：{current_role}\n"
-        message += f"消息数量：{message_count}/{max_messages} ({usage_percentage:.1f}%)\n"
-        message += f"预计上下文token: {context.get_context_forecast_token()}\n"
-        message += f"上次响应token: {context.total_tokens}\n"
-        
-        if usage_percentage < 150:
-            status_icon = "🟢"
-            status_text = "正常"
-        elif usage_percentage < 200:
-            status_icon = "🟡" 
-            status_text = "接近上限"
-        else:
-            status_icon = "🔴"
-            status_text = "已满（将自动清理旧消息）"
-        
-        message += f"上下文状态：{status_icon} {status_text}\n"
+        message += self._history_info(context)
         message += "\n💡 使用 /chat reset 可重置上下文"
         
         await self.send_message.send_group_merge_text(

@@ -1,0 +1,298 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+
+    <!-- Soft velvet violet patisserie gradient (primary violet background for Chieri) -->
+    <linearGradient id="cafe-bg" x1="1920" y1="0" x2="1040" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e3d6f7"/>
+      <stop offset="55%" stop-color="#ece2fa"/>
+      <stop offset="100%" stop-color="#f3edfc"/>
+    </linearGradient>
+
+    <!-- Glossy midnight-indigo enamel cabochon gradient (matching Chieri's exact gold-bezel cherry hairpin!) -->
+    <radialGradient id="cherry-grad" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#53618c"/>
+      <stop offset="48%" stop-color="#2e365c"/>
+      <stop offset="100%" stop-color="#1e2442"/>
+    </radialGradient>
+
+    <!-- Champagne-gold metallic gradient for cherry stems, leaf & bezels -->
+    <linearGradient id="gold-metal" x1="-20" y1="-32" x2="22" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff5cc"/>
+      <stop offset="45%" stop-color="#f2d585"/>
+      <stop offset="100%" stop-color="#cca352"/>
+    </linearGradient>
+
+    <!-- Warm caramel-espresso crema gradient for Setaria Café latte art cup -->
+    <radialGradient id="latte-crema" cx="42%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#c98b68"/>
+      <stop offset="65%" stop-color="#9e6248"/>
+      <stop offset="100%" stop-color="#7c4734"/>
+    </radialGradient>
+
+    <!-- Airy non-grid Setaria violet patisserie heart & sugar-pearl watermark pattern -->
+    <pattern id="choco-patisserie" width="200" height="176" patternUnits="userSpaceOnUse" patternTransform="translate(970 30)">
+      <!-- Subtle scalloped confectioner lace arcs -->
+      <path d="M0 44Q50 24 100 44T200 44" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 14" opacity=".68"/>
+      <path d="M0 132Q50 152 100 132T200 132" fill="none" stroke="#bfaade" stroke-width="1.5" stroke-dasharray="4 14" opacity=".48"/>
+      <!-- Delicate faint miniature heart-chocolate watermarks -->
+      <g fill="#d4c2ee" opacity=".54">
+        <path d="M52 54C52 49 45 46 42 50C39 46 32 49 32 54C32 61 42 66 42 66C42 66 52 61 52 54Z"/>
+        <path d="M162 138C162 134 156 131.5 153.5 135C151 131.5 145 134 145 138C145 144 153.5 148 153.5 148C153.5 148 162 144 162 138Z"/>
+      </g>
+      <!-- Tiny white meringue & golden dragee sugar-pearl dots -->
+      <g fill="#ffffff" opacity=".84">
+        <circle cx="118" cy="36" r="3.4"/>
+        <circle cx="176" cy="84" r="2.5"/>
+        <circle cx="28" cy="120" r="3.1"/>
+        <circle cx="96" cy="96" r="2.4"/>
+        <circle cx="78" cy="160" r="2.6"/>
+      </g>
+      <g fill="#ecc77c" opacity=".66">
+        <circle cx="144" cy="52" r="2.6"/>
+        <circle cx="66" cy="108" r="2.4"/>
+        <circle cx="188" cy="156" r="2.4"/>
+      </g>
+      <g fill="#b9a0de" opacity=".46">
+        <path d="M100 18L104 24L100 30L96 24Z"/>
+        <path d="M16 74L19.5 79L16 84L12.5 79Z"/>
+      </g>
+    </pattern>
+
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+
+    <!-- Pure-vector chibi Artisanal Chocolate Bar ("巧克甜恋" & 雪村制菓 signature bar) -->
+    <g id="choco-bar-shape">
+      <rect x="-25" y="-32" width="50" height="64" rx="5.5"/>
+    </g>
+
+    <g id="choco-bar" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#choco-bar-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Exposed upper beveled milk-chocolate tablet squares (2 cols x 2 rows visible above foil) -->
+      <rect x="-23.5" y="-30.5" width="47" height="44" rx="4.5" fill="#824f44" stroke="#593a46" stroke-width="2.2"/>
+      <!-- 4 raised glossy chocolate pips -->
+      <g stroke="#593a46" stroke-width="1.6">
+        <rect x="-19" y="-26" width="16.5" height="14" rx="2.2" fill="#9a6255"/>
+        <rect x="2.5" y="-26" width="16.5" height="14" rx="2.2" fill="#9a6255"/>
+        <rect x="-19" y="-8.5" width="16.5" height="14" rx="2.2" fill="#9a6255"/>
+        <rect x="2.5" y="-8.5" width="16.5" height="14" rx="2.2" fill="#9a6255"/>
+      </g>
+      <!-- Inner chocolate pip glossy bevel highlights -->
+      <g fill="none" stroke="#c99384" stroke-width="1.7" opacity=".82">
+        <path d="M-16.5 -23.5H-6M-16.5 -23.5V-16"/>
+        <path d="M5 -23.5H15.5M5 -23.5V-16"/>
+        <path d="M-16.5 -6H-6"/>
+        <path d="M5 -6H15.5"/>
+      </g>
+
+      <!-- Crinkled golden-foil inner rim peeking out above paper sleeve -->
+      <path d="M-24.5 3L-17 -3L-9 2.5L0 -3.5L9 2.5L17 -3L24.5 3V12H-24.5Z" fill="#f7d883" stroke="#593a46" stroke-width="2"/>
+      <path d="M-17 -1L-15 6M0 -1.5V6M17 -1L15 6" stroke="#d9a643" stroke-width="1.5" opacity=".75"/>
+
+      <!-- Chic lavender-plum Yukimura Confectionery paper wrapper sleeve on lower half -->
+      <path d="M-25 6H25V26.5Q25 31.5 20 31.5H-20Q-25 31.5 -25 26.5Z" fill="#b79fd6" stroke="#593a46" stroke-width="2.2"/>
+      <!-- Soft deeper violet bottom trim & cream ribbon band -->
+      <rect x="-24" y="13" width="48" height="10" fill="#f9f3fc" opacity=".88"/>
+      <path d="M-24 13H24M-24 23H24" stroke="#856ba8" stroke-width="1.4" opacity=".68"/>
+      <!-- Cute chocolate-heart seal centered on the wrapper -->
+      <path d="M0 15.8C-2 13.5 -6 14.5 -5.8 17.5C-5.5 20.5 0 22.8 0 22.8C0 22.8 5.5 20.5 5.8 17.5C6 14.5 2 13.5 0 15.8Z" fill="#824f44" stroke="#593a46" stroke-width="1.4"/>
+      <rect x="-25" y="6" width="50" height="25.5" rx="4.5" fill="none" stroke="#593a46" stroke-width="2.2"/>
+    </g>
+
+    <!-- Pure-vector chibi Gold-Bezel Midnight-Navy Cherry Hairpin (1:1 faithful to Chieri's actual ornament!) -->
+    <g id="cherries-shape">
+      <!-- Top stem stub & metallic gold leaf -->
+      <path d="M1 -33C3 -33 5 -31 4 -24L1 -16L-2 -24C-3 -31 -1 -33 1 -33Z"/>
+      <path d="M2 -19C8 -28 19 -33 23 -30C24 -22 17 -13 4 -15Z"/>
+      <!-- Narrow split golden stems -->
+      <path d="M1 -19C-2 -8 -6 0 -10 8" stroke-width="6.5"/>
+      <path d="M1 -19C3 -8 6 1 9 10" stroke-width="6.5"/>
+      <!-- Two touching gold-bezel cherries -->
+      <circle cx="-13" cy="14" r="14.5"/>
+      <circle cx="13" cy="17" r="14.5"/>
+    </g>
+
+    <g id="chieri-cherries" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#cherries-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Unified champagne-gold metallic outer silhouette (stem stub + leaf + Y-stems + fused bezels) -->
+      <g fill="url(#gold-metal)" stroke="#593a46" stroke-width="2.2">
+        <!-- Narrow Y-stems & upward stub -->
+        <path d="M-1 -31Q1 -33 4 -31L2.5 -18C4 -8 7 1 11 9L6 10.5C3 3 1 -5 0 -13C-2 -5 -5 3 -9 10L-14 8C-9 0 -4 -9 -2 -19Z"/>
+        <!-- Metallic champagne-gold leaf branching up-right -->
+        <path d="M2 -18.5C7 -27 17 -32.5 22.5 -29.5C23.5 -22 16.5 -13.5 3.5 -15Z"/>
+        <!-- Fused touching gold bezels (outer contour) -->
+        <circle cx="-13" cy="14" r="14.2"/>
+        <circle cx="13" cy="17" r="14.2"/>
+      </g>
+      <!-- Seamless gold join across the two bezels + bright specular highlight on gold leaf -->
+      <path d="M-2 12L2 14L1 21L-3 19Z" fill="url(#gold-metal)"/>
+      <path d="M6 -20C11 -25 16 -27.5 19.5 -27.5" fill="none" stroke="#ffffff" stroke-width="2" opacity=".88"/>
+      <path d="M1 -28V-19" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".8"/>
+
+      <!-- Left glossy midnight-indigo enamel cherry inside gold bezel -->
+      <g>
+        <circle cx="-13" cy="14" r="10.4" fill="url(#cherry-grad)" stroke="#593a46" stroke-width="1.9"/>
+        <!-- Soft slate-indigo lower translucent dome bounce -->
+        <path d="M-20 18.5C-16 23.5 -9 24 -5 18.5C-8 21.2 -16 21 -20 18.5Z" fill="#5e6e9c" opacity=".68"/>
+        <!-- Crisp lavender-white enamel cabochon gloss -->
+        <path d="M-21 11.5C-20 6 -13 4.5 -8.5 7.2C-12 8 -14 11 -16.5 13.5C-18.5 15 -21.2 14 -21 11.5Z" fill="#a8b4db" opacity=".78"/>
+        <ellipse cx="-17.5" cy="9.2" rx="3.4" ry="1.8" transform="rotate(-32 -17.5 9.2)" fill="#eef2ff" opacity=".92"/>
+      </g>
+
+      <!-- Right glossy midnight-indigo enamel cherry inside gold bezel -->
+      <g>
+        <circle cx="13" cy="17" r="10.4" fill="url(#cherry-grad)" stroke="#593a46" stroke-width="1.9"/>
+        <!-- Soft slate-indigo lower translucent dome bounce -->
+        <path d="M6 21.5C10 26.5 17 27 21 21.5C18 24.2 10 24 6 21.5Z" fill="#5e6e9c" opacity=".68"/>
+        <!-- Crisp lavender-white enamel cabochon gloss -->
+        <path d="M5 14.5C6 9 13 7.5 17.5 10.2C14 11 12 14 9.5 16.5C7.5 18 4.8 17 5 14.5Z" fill="#a8b4db" opacity=".78"/>
+        <ellipse cx="8.5" cy="12.2" rx="3.4" ry="1.8" transform="rotate(-32 8.5 12.2)" fill="#eef2ff" opacity=".92"/>
+      </g>
+    </g>
+
+    <!-- Pure-vector chibi Setaria Café Latte Art Coffee Cup ("拉花咖啡") -->
+    <g id="latte-shape">
+      <!-- Delicate warm steam wisps -->
+      <path d="M-7 -24Q-10 -29 -6 -34" stroke-width="5"/>
+      <path d="M6 -25Q9 -30 5 -35" stroke-width="5"/>
+      <!-- Cup handle on right -->
+      <path d="M19 -5C32 -5 33 11 17 13" stroke-width="8"/>
+      <!-- Saucer -->
+      <ellipse cx="0" cy="22" rx="28" ry="8.5"/>
+      <!-- Round café cup body & 3/4 tilted rim -->
+      <path d="M-23 -8C-23 13 -14 23 0 23C14 23 23 13 23 -8Z"/>
+      <ellipse cx="0" cy="-8" rx="23" ry="11.5"/>
+    </g>
+
+    <g id="setaria-latte" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#latte-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Soft warm cream steam curls rising above the latte -->
+      <path d="M-7 -23Q-10.5 -28 -6 -33" fill="none" stroke="#d8b9ac" stroke-width="2.6" opacity=".82"/>
+      <path d="M6 -24Q9.5 -29 5 -34" fill="none" stroke="#d8b9ac" stroke-width="2.6" opacity=".82"/>
+
+      <!-- Porcelain café saucer -->
+      <ellipse cx="0" cy="22" rx="27.5" ry="8.2" fill="#fffaf4" stroke="#593a46" stroke-width="2.2"/>
+      <ellipse cx="0" cy="21.5" rx="21.5" ry="5.5" fill="none" stroke="#ecc774" stroke-width="1.6" opacity=".85"/>
+
+      <!-- Ceramic mug ear-handle on right -->
+      <path d="M19 -4C30.5 -4 31.5 10.5 17 12" fill="none" stroke="#593a46" stroke-width="7.6"/>
+      <path d="M19 -4C30.5 -4 31.5 10.5 17 12" fill="none" stroke="#fff8f0" stroke-width="3.6"/>
+
+      <!-- Warm ivory ceramic café mug body -->
+      <clipPath id="mug-clip">
+        <path d="M-22.5 -8C-22.5 12.5 -13.5 22 0 22C13.5 22 22.5 12.5 22.5 -8Z"/>
+      </clipPath>
+      <path d="M-22.5 -8C-22.5 12.5 -13.5 22 0 22C13.5 22 22.5 12.5 22.5 -8Z" fill="#fff8f0"/>
+      <g clip-path="url(#mug-clip)">
+        <!-- Soft Setaria lavender-plum band & gold stripe wrapping the mug -->
+        <path d="M-24 6Q0 14 24 6V12Q0 20 -24 12Z" fill="#b79dd6"/>
+        <path d="M-24 6Q0 14 24 6" fill="none" stroke="#ebc46e" stroke-width="1.9"/>
+        <!-- Soft lower-right ceramic shading -->
+        <path d="M4 -8H24V24H-8C6 18 14 8 15 -8Z" fill="#e6d4cb" opacity=".46"/>
+        <!-- Glossy left mug highlight -->
+        <path d="M-16 0C-15 8 -12 14 -8 17" fill="none" stroke="#ffffff" stroke-width="3.4" opacity=".82"/>
+      </g>
+      <path d="M-22.5 -8C-22.5 12.5 -13.5 22 0 22C13.5 22 22.5 12.5 22.5 -8Z" fill="none" stroke="#593a46" stroke-width="2.2"/>
+
+      <!-- Tilted 3/4 porcelain rim & rich caramel-espresso crema surface -->
+      <ellipse cx="0" cy="-8" rx="22.5" ry="11.2" fill="#fffaf4" stroke="#593a46" stroke-width="2.2"/>
+      <ellipse cx="0" cy="-7.6" rx="19.2" ry="8.8" fill="url(#latte-crema)" stroke="#6e4131" stroke-width="1.4"/>
+
+      <!-- Creamy steamed-milk Heart Latte Art ("爱心拉花") -->
+      <path d="M0 -9.8C-2.8 -13.2 -9.5 -12.6 -9.5 -8.5C-9.5 -4.6 -3.2 -2.6 0 -0.8C3.2 -2.6 9.5 -4.6 9.5 -8.5C9.5 -12.6 2.8 -13.2 0 -9.8Z" fill="#fffaf0"/>
+      <!-- Delicate barista double-heart crema accent inside the foam heart -->
+      <path d="M0 -9.3C-1.4 -11 -4.6 -10.8 -4.6 -8.8C-4.6 -7.2 -1.6 -6.2 0 -5.2C1.6 -6.2 4.6 -7.2 4.6 -8.8C4.6 -10.8 1.4 -11 0 -9.3Z" fill="#b47557" opacity=".78"/>
+      <path d="M0 -8.8C-0.8 -9.7 -2.4 -9.5 -2.4 -8.4C-2.4 -7.5 -0.8 -7 0 -6.4C0.8 -7 2.4 -7.5 2.4 -8.4C2.4 -9.5 0.8 -9.7 0 -8.8Z" fill="#fffaf0"/>
+    </g>
+  </defs>
+
+  <!-- Crisp pale violet-meringue main background & soft violet lower wave -->
+  <rect width="1920" height="1080" fill="#faf7fd"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#ede5f7"/>
+  <use href="#panel" fill="url(#cafe-bg)" stroke="#f2ecfa" stroke-width="20"/>
+  <use href="#panel" fill="url(#choco-patisserie)"/>
+
+  <!-- Melted silky violet-plum scalloped patisserie drip glaze along top edge -->
+  <g clip-path="url(#sky)">
+    <!-- Soft lower violet shadow edge beneath the melted glaze -->
+    <path d="M850 -10H1950V60C1925 60 1916 88 1894 88C1872 88 1864 52 1838 52C1812 52 1800 76 1774 76C1748 76 1738 42 1708 42C1678 42 1666 84 1636 84C1606 84 1596 44 1564 44C1532 44 1520 74 1490 74C1460 74 1448 40 1416 40C1384 40 1372 82 1340 82C1308 82 1296 44 1264 44C1232 44 1218 92 1188 92C1158 92 1146 46 1114 46C1082 46 1068 78 1038 78C1008 78 996 42 962 42C928 42 912 68 880 68L850 60Z" fill="#b79dd9" opacity=".46"/>
+    <!-- Main silky pastel violet-plum glaze -->
+    <path d="M850 -10H1950V53C1925 53 1916 81 1894 81C1872 81 1864 45 1838 45C1812 45 1800 69 1774 69C1748 69 1738 35 1708 35C1678 35 1666 77 1636 77C1606 77 1596 37 1564 37C1532 37 1520 67 1490 67C1460 67 1448 33 1416 33C1384 33 1372 75 1340 75C1308 75 1296 37 1264 37C1232 37 1218 85 1188 85C1158 85 1146 39 1114 39C1082 39 1068 71 1038 71C1008 71 996 35 962 35C928 35 912 61 880 61L850 53Z" fill="#cfbceb"/>
+    <!-- Delicate glossy sheen lines inside the drips -->
+    <g fill="none" stroke="#fffafe" stroke-width="3.4" stroke-linecap="round" opacity=".82">
+      <path d="M1032 54Q1038 64 1044 54"/>
+      <path d="M1182 65Q1188 76 1194 65"/>
+      <path d="M1768 52Q1774 61 1780 52"/>
+      <path d="M1888 62Q1894 72 1900 62"/>
+    </g>
+    <!-- Airy café ribbon curves -->
+    <path d="M1020 144Q1145 102 1272 146" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 12" opacity=".84"/>
+    <path d="M1728 228Q1832 192 1948 232" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 12" opacity=".84"/>
+  </g>
+
+  <!-- Left & right Chieri patisserie sparkles -->
+  <!-- Starry violet, warm cocoa-rose & caramel-gold sparkles -->
+  <g fill="#a586d6" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1124 128) rotate(-8) scale(1.02)"/>
+    <use href="#spark" transform="translate(1878 214) rotate(8) scale(.86)"/>
+  </g>
+  <g fill="#c98070" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1748 106) rotate(10) scale(.82)"/>
+    <use href="#spark" transform="translate(1118 308) rotate(-8) scale(.76)"/>
+  </g>
+  <g fill="#f5c662" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1876 472) scale(.88)"/>
+    <use href="#spark" transform="translate(1774 222) rotate(6) scale(.62)"/>
+    <use href="#spark" transform="translate(1254 148) rotate(-6) scale(.64)"/>
+  </g>
+
+  <!-- Crisp white sparkles & cream sugar-pearl dots -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(1176 116) scale(.5)"/>
+    <use href="#spark" transform="translate(1884 166) scale(.46)"/>
+    <use href="#spark" transform="translate(1876 376) scale(.52)"/>
+    <circle cx="1096" cy="216" r="5.5"/>
+    <circle cx="1256" cy="272" r="4.8"/>
+    <circle cx="1878" cy="100" r="4.8"/>
+    <circle cx="1774" cy="340" r="4.5"/>
+  </g>
+
+  <!-- Left centerpiece (above pointing chocolate fountain pen): artisanal chocolate tablet bar -->
+  <use href="#choco-bar" transform="translate(1182 214) rotate(-11) scale(1.04)"/>
+
+  <!-- Top-right centerpiece (spacious open sky): gold-bezel midnight-navy cherry hairpin ornament -->
+  <use href="#chieri-cherries" transform="translate(1826 142) rotate(8) scale(1.04)"/>
+
+  <!-- Mid-right centerpiece (above curled ribbon cat tail): Setaria Café heart latte art cup -->
+  <use href="#setaria-latte" transform="translate(1834 294) rotate(-6) scale(1.02)"/>
+
+  <!-- White rounded data panel (illustration and text are composited at runtime) -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#d8cce8"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="#ffffff"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#f4effb"/>
+
+  <!-- Dividers and user icon -->
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#e4dbf2"/>
+    <g transform="translate(586 82)" stroke="#857599" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+
+  <!-- Metric icons in Chieri's velvety patisserie violet -->
+  <g stroke="#7852a8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#eae0fa"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

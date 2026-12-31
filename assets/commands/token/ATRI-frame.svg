@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+
+    <!-- Sailor double-stripe gingham inspired by ATRI's teal-and-white sailor collar -->
+    <pattern id="sailor-grid" width="148" height="148" patternUnits="userSpaceOnUse" patternTransform="translate(1185 126) rotate(-12)">
+      <rect width="148" height="148" fill="#ddf1fc"/>
+      <!-- Soft pastel sea-blue bands -->
+      <rect x="0" y="0" width="148" height="32" fill="#cce7f7" opacity=".68"/>
+      <rect x="0" y="0" width="32" height="148" fill="#cce7f7" opacity=".68"/>
+      <rect x="0" y="0" width="32" height="32" fill="#bddff4" opacity=".6"/>
+      <!-- Crisp sailor double white pinstripes -->
+      <g fill="none" stroke="#ffffff" stroke-width="2" opacity=".88">
+        <path d="M0 9H148M0 23H148M9 0V148M23 0V148"/>
+      </g>
+      <!-- Subtle inner sky line -->
+      <g fill="none" stroke="#b6dcf2" stroke-width="1.2" opacity=".7">
+        <path d="M0 90H148M90 0V148"/>
+      </g>
+      <circle cx="90" cy="90" r="2.8" fill="#ffffff" opacity=".85"/>
+    </pattern>
+
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+
+    <!-- Translucent seaside bubble -->
+    <g id="bubble">
+      <circle r="20" fill="#eef9ff" fill-opacity=".72" stroke="#ffffff" stroke-width="4.2"/>
+      <circle r="18.5" fill="none" stroke="#7ec7e8" stroke-width="2" opacity=".85"/>
+      <path d="M-10 -8A12.5 12.5 0 0 1 2 -12" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="8" cy="8" r="2.5" fill="#ffffff" opacity=".92"/>
+    </g>
+
+    <!-- Chibi crab silhouette helper for clean white sticker border -->
+    <g id="crab-shape">
+      <!-- Six stubby legs -->
+      <path d="M-32 4C-46 0 -55 7 -51 14C-47 19 -36 14 -28 12Z"/>
+      <path d="M-30 14C-44 15 -51 24 -45 30C-40 33 -30 26 -22 22Z"/>
+      <path d="M-23 22C-33 27 -38 36 -31 40C-25 41 -18 33 -13 27Z"/>
+      <path d="M32 4C46 0 55 7 51 14C47 19 36 14 28 12Z"/>
+      <path d="M30 14C44 15 51 24 45 30C40 33 30 26 22 22Z"/>
+      <path d="M23 22C33 27 38 36 31 40C25 41 18 33 13 27Z"/>
+      <!-- Raised claw arms -->
+      <path d="M-26 -8C-38 -13 -43 -20 -44 -29L-32 -29C-30 -23 -25 -17 -19 -13Z"/>
+      <path d="M26 -8C38 -13 43 -20 44 -29L32 -29C30 -23 25 -17 19 -13Z"/>
+      <!-- Left & right plump rounded pincers -->
+      <path d="M-43 -25C-58 -27 -65 -43 -56 -54C-49 -62 -36 -59 -35 -48Q-38 -43 -43 -42Q-37 -41 -33 -43C-29 -53 -21 -49 -24 -38C-27 -29 -35 -24 -43 -25Z"/>
+      <path d="M43 -25C58 -27 65 -43 56 -54C49 -62 36 -59 35 -48Q38 -43 43 -42Q37 -41 33 -43C29 -53 21 -49 24 -38C27 -29 35 -24 43 -25Z"/>
+      <!-- Shell + top eye bumps unified silhouette -->
+      <path d="M-20 -24C-28 -33 -18 -46 -6 -41C-1 -38 0 -31 -1 -28Q0 -29 1 -28C0 -31 1 -38 6 -41C18 -46 28 -33 20 -24C34 -18 42 -4 40 12C38 28 21 36 0 36C-21 36 -38 28 -40 12C-42 -4 -34 -18 -20 -24Z"/>
+    </g>
+
+    <!-- Pure-vector chibi kawaii crab matching the portrait's delicate cel-shaded linework -->
+    <g id="crab" stroke-linecap="round" stroke-linejoin="round">
+      <!-- White sticker outline -->
+      <use href="#crab-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Legs -->
+      <g fill="#f07277" stroke="#784f4c" stroke-width="2.4">
+        <path d="M-32 4C-46 0 -55 7 -51 14C-47 19 -36 14 -28 12Z"/>
+        <path d="M-30 14C-44 15 -51 24 -45 30C-40 33 -30 26 -22 22Z"/>
+        <path d="M-23 22C-33 27 -38 36 -31 40C-25 41 -18 33 -13 27Z"/>
+        <path d="M32 4C46 0 55 7 51 14C47 19 36 14 28 12Z"/>
+        <path d="M30 14C44 15 51 24 45 30C40 33 30 26 22 22Z"/>
+        <path d="M23 22C33 27 38 36 31 40C25 41 18 33 13 27Z"/>
+      </g>
+
+      <!-- Claw arms -->
+      <g fill="#ef7075" stroke="#784f4c" stroke-width="2.4">
+        <path d="M-26 -8C-38 -13 -43 -20 -44 -29L-32 -29C-30 -23 -25 -17 -19 -13Z"/>
+        <path d="M26 -8C38 -13 43 -20 44 -29L32 -29C30 -23 25 -17 19 -13Z"/>
+      </g>
+
+      <!-- Left plump pincer -->
+      <g>
+        <path d="M-43 -25C-58 -27 -65 -43 -56 -54C-49 -62 -36 -59 -35 -48Q-38 -43 -43 -42Q-37 -41 -33 -43C-29 -53 -21 -49 -24 -38C-27 -29 -35 -24 -43 -25Z" fill="#f88488" stroke="#784f4c" stroke-width="2.4"/>
+        <ellipse cx="-49" cy="-46" rx="5.5" ry="3.2" transform="rotate(-32 -49 -46)" fill="#ffdad4" opacity=".92"/>
+      </g>
+      <!-- Right plump pincer -->
+      <g>
+        <path d="M43 -25C58 -27 65 -43 56 -54C49 -62 36 -59 35 -48Q38 -43 43 -42Q37 -41 33 -43C29 -53 21 -49 24 -38C27 -29 35 -24 43 -25Z" fill="#f88488" stroke="#784f4c" stroke-width="2.4"/>
+        <ellipse cx="47" cy="-47" rx="5.2" ry="3.1" transform="rotate(28 47 -47)" fill="#ffdad4" opacity=".92"/>
+      </g>
+
+      <!-- Main body shell + upper eye sockets -->
+      <path d="M-20 -24C-28 -33 -18 -46 -6 -41C-1 -38 0 -31 -1 -28Q0 -29 1 -28C0 -31 1 -38 6 -41C18 -46 28 -33 20 -24C34 -18 42 -4 40 12C38 28 21 36 0 36C-21 36 -38 28 -40 12C-42 -4 -34 -18 -20 -24Z" fill="#f88589"/>
+      <!-- Soft lower cel shading -->
+      <path d="M-38 11C-34 26 -19 34 0 34C19 34 34 26 38 11C31 22 17 27 0 27C-17 27 -31 22 -38 11Z" fill="#e56870" opacity=".72"/>
+      <!-- Soft cream-peach belly patch -->
+      <ellipse cx="0" cy="21" rx="22" ry="11" fill="#ffece8" opacity=".9"/>
+      <!-- Upper shell soft highlight -->
+      <ellipse cx="-11" cy="-12" rx="11" ry="4.6" transform="rotate(-12 -11 -12)" fill="#ffdad4" opacity=".9"/>
+      <circle cx="8" cy="-15" r="2.6" fill="#ffdad4" opacity=".88"/>
+
+      <!-- Shell delicate warm-brown outline -->
+      <path d="M-20 -24C-28 -33 -18 -46 -6 -41C-1 -38 0 -31 -1 -28Q0 -29 1 -28C0 -31 1 -38 6 -41C18 -46 28 -33 20 -24C34 -18 42 -4 40 12C38 28 21 36 0 36C-21 36 -38 28 -40 12C-42 -4 -34 -18 -20 -24Z" fill="none" stroke="#784f4c" stroke-width="2.5"/>
+
+      <!-- Glossy kawaii eyes perched in top eye sockets -->
+      <g>
+        <circle cx="-13" cy="-31.5" r="6.5" fill="#5e3836"/>
+        <circle cx="-14.9" cy="-33.7" r="2.35" fill="#ffffff"/>
+        <circle cx="-10.8" cy="-29.3" r="1.15" fill="#ffdfe4"/>
+
+        <circle cx="13" cy="-31.5" r="6.5" fill="#5e3836"/>
+        <circle cx="11.1" cy="-33.7" r="2.35" fill="#ffffff"/>
+        <circle cx="15.2" cy="-29.3" r="1.15" fill="#ffdfe4"/>
+      </g>
+
+      <!-- Soft pink oval blush cheeks + tiny hatch lines -->
+      <g>
+        <ellipse cx="-21" cy="2" rx="7.2" ry="4.2" fill="#ffaeba" opacity=".84"/>
+        <ellipse cx="21" cy="2" rx="7.2" ry="4.2" fill="#ffaeba" opacity=".84"/>
+        <path d="M-24 4L-22 0M-20 4L-18 0M18 4L20 0M22 4L24 0" stroke="#e46677" stroke-width="1.2" opacity=".55"/>
+      </g>
+
+      <!-- Cute happy cat-like "w" smile -->
+      <path d="M-7.2 1.5Q-3.6 6.6 0 2.4Q3.6 6.6 7.2 1.5" fill="none" stroke="#784f4c" stroke-width="2.2"/>
+    </g>
+
+    <!-- Pastel seaside scallop shell -->
+    <g id="shell" stroke-linecap="round" stroke-linejoin="round">
+      <!-- White sticker outline -->
+      <path d="M-12 23L-16 32Q0 36 16 32L12 23Z" fill="#ffffff" stroke="#ffffff" stroke-width="13.5"/>
+      <path d="M-13 24C-34 21 -48 9 -47 -7C-46 -18 -36 -23 -29 -19C-25 -29 -14 -32 -7 -26C-3 -33 3 -33 7 -26C14 -32 25 -29 29 -19C36 -23 46 -18 47 -7C48 9 34 21 13 24Z" fill="#ffffff" stroke="#ffffff" stroke-width="13.5"/>
+      <!-- Shell base -->
+      <path d="M-12 23L-16 32Q0 36 16 32L12 23Z" fill="#f7ca82" stroke="#856558" stroke-width="2.3"/>
+      <!-- Scallop fan body -->
+      <path d="M-13 24C-34 21 -48 9 -47 -7C-46 -18 -36 -23 -29 -19C-25 -29 -14 -32 -7 -26C-3 -33 3 -33 7 -26C14 -32 25 -29 29 -19C36 -23 46 -18 47 -7C48 9 34 21 13 24Z" fill="#fff5dc"/>
+      <!-- Warm cel shading near hinge -->
+      <path d="M-13 24C-28 21 -41 12 -45 0C-32 10 -16 14 0 14C16 14 32 10 45 0C41 12 28 21 13 24Z" fill="#fcdba0" opacity=".82"/>
+      <ellipse cx="0" cy="18" rx="18" ry="6" fill="#ffd1c4" opacity=".42"/>
+      <!-- Soft ribs -->
+      <g fill="none" stroke="#e2b475" stroke-width="2.2">
+        <path d="M-7 21C-19 10 -26 -2 -29 -18"/>
+        <path d="M-3 21C-8 8 -10 -6 -8 -25"/>
+        <path d="M3 21C8 8 10 -6 8 -25"/>
+        <path d="M7 21C19 10 26 -2 29 -18"/>
+      </g>
+      <!-- Specular shine -->
+      <path d="M-24 -12C-20 -17 -14 -19 -10 -17" fill="none" stroke="#ffffff" stroke-width="3.6" opacity=".92"/>
+      <path d="M-1 -22C2 -23 5 -22 7 -20" fill="none" stroke="#ffffff" stroke-width="3" opacity=".85"/>
+      <!-- Outer delicate warm-brown stroke -->
+      <path d="M-13 24C-34 21 -48 9 -47 -7C-46 -18 -36 -23 -29 -19C-25 -29 -14 -32 -7 -26C-3 -33 3 -33 7 -26C14 -32 25 -29 29 -19C36 -23 46 -18 47 -7C48 9 34 21 13 24Z" fill="none" stroke="#856558" stroke-width="2.4"/>
+    </g>
+
+    <!-- Glossy ruby heart echoing ATRI's red eyes & quest for a "heart" -->
+    <g id="ruby-heart" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 36C-30 16 -41 -2 -36 -18C-31 -32 -12 -36 0 -21C12 -36 31 -32 36 -18C41 -2 30 16 0 36Z" fill="#ffffff" stroke="#ffffff" stroke-width="13.5"/>
+      <path d="M0 36C-30 16 -41 -2 -36 -18C-31 -32 -12 -36 0 -21C12 -36 31 -32 36 -18C41 -2 30 16 0 36Z" fill="#f46e82"/>
+      <!-- Smooth curved cel-shading shadow & soft inner glow -->
+      <path d="M0 36C27 18 39 1 36 -16C31 1 16 14 -6 22C-16 25 -23 21 -27 15C-20 23 -11 29 0 36Z" fill="#d94960" opacity=".78"/>
+      <path d="M-28 -16C-23 -27 -9 -28 -2 -18C-12 -18 -20 -12 -25 -2C-29 -6 -30 -11 -28 -16Z" fill="#ffa3b1" opacity=".75"/>
+      <!-- Glossy highlights -->
+      <ellipse cx="-16" cy="-15" rx="7.6" ry="4.2" transform="rotate(-32 -16 -15)" fill="#ffe3e8" opacity=".95"/>
+      <circle cx="-22" cy="-6" r="2.4" fill="#ffffff" opacity=".92"/>
+      <path d="M6 -3C8 -8 10 -10 15 -12C10 -10 8 -8 6 -3Z" fill="#ffd9df" opacity=".75"/>
+      <use href="#spark" transform="translate(8 -10) scale(.26)" fill="#fff2f4" opacity=".9"/>
+      <path d="M0 36C-30 16 -41 -2 -36 -18C-31 -32 -12 -36 0 -21C12 -36 31 -32 36 -18C41 -2 30 16 0 36Z" fill="none" stroke="#8a4752" stroke-width="2.4"/>
+    </g>
+  </defs>
+
+  <!-- Main sky-milk background -->
+  <rect width="1920" height="1080" fill="#f5fbff"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#e2f2fc"/>
+  <use href="#panel" fill="url(#sailor-grid)" stroke="#ebf7fe" stroke-width="20"/>
+
+  <!-- Gentle summer sea breeze & wave trails clipped to the patterned sky -->
+  <g clip-path="url(#sky)" fill="none" stroke-linecap="round">
+    <path d="M1018 184Q1145 138 1272 184T1526 184" stroke="#ffffff" stroke-width="3.2" opacity=".68"/>
+    <path d="M1675 74Q1795 26 1938 84" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 12" opacity=".82"/>
+    <path d="M1045 358Q1148 318 1252 362" stroke="#8bc8e6" stroke-width="2.2" stroke-dasharray="4 11" opacity=".7"/>
+    <path d="M1735 282Q1842 238 1955 278" stroke="#8bc8e6" stroke-width="2.2" stroke-dasharray="4 11" opacity=".7"/>
+    <path d="M1745 456Q1838 428 1940 462" stroke="#ffffff" stroke-width="2.8" opacity=".58"/>
+  </g>
+
+  <!-- Left & right seaside decorations around ATRI -->
+  <!-- Sparkling blue stars -->
+  <g fill="#7acdf0" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1196 86) rotate(-8) scale(1.06)"/>
+    <use href="#spark" transform="translate(1858 248) rotate(8) scale(.94)"/>
+    <use href="#spark" transform="translate(1122 414) scale(.62)"/>
+  </g>
+
+  <!-- White sparkles & tiny sea foam dots -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(1235 128) scale(.58)"/>
+    <use href="#spark" transform="translate(1884 212) scale(.46)"/>
+    <use href="#spark" transform="translate(1786 286) scale(.56)"/>
+    <circle cx="1102" cy="186" r="6"/><circle cx="1226" cy="316" r="6.5"/>
+    <circle cx="1776" cy="64" r="6.5"/><circle cx="1872" cy="398" r="5.5"/>
+  </g>
+
+  <!-- Translucent bubbles -->
+  <use href="#bubble" transform="translate(1134 128) scale(.86)"/>
+  <use href="#bubble" transform="translate(1098 164) scale(.45)"/>
+  <use href="#bubble" transform="translate(1766 196) scale(.68)"/>
+  <use href="#bubble" transform="translate(1880 100) scale(.44)"/>
+
+  <!-- Left centerpiece: kawaii chibi crab ("好吃就是高兴嘛！") -->
+  <use href="#crab" transform="translate(1162 268) rotate(-10) scale(1.04)"/>
+
+  <!-- Warm gold sparkles echoing ATRI's brass buttons & summer sun -->
+  <g fill="#ffd074" stroke="#ffffff" stroke-width="3.8" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1176 382) rotate(7) scale(1.18)"/>
+    <use href="#spark" transform="translate(1870 468) scale(.92)"/>
+  </g>
+
+  <!-- Right top centerpiece: pastel scallop shell -->
+  <use href="#shell" transform="translate(1822 146) rotate(14) scale(1.05)"/>
+
+  <!-- Right mid centerpiece: glossy ruby heart -->
+  <use href="#ruby-heart" transform="translate(1830 342) rotate(11) scale(.94)"/>
+
+  <!-- White rounded data panel (illustration and text are composited at runtime) -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#c7e3f3"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="#ffffff"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#edf7fd"/>
+
+  <!-- Dividers and user icon -->
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#d4e8f5"/>
+    <g transform="translate(586 82)" stroke="#7ea1b8" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+
+  <!-- Metric icons in ATRI's sailor-collar teal -->
+  <g stroke="#2e8ead" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#d2effb"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

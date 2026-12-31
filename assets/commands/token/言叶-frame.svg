@@ -1,0 +1,327 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+
+    <!-- Soft frosted winter-twilight periwinkle gradient (gives crisp contrast behind Kotoha's snowy-silver hair) -->
+    <linearGradient id="winter-sky" x1="1920" y1="0" x2="1050" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ced8f0"/>
+      <stop offset="55%" stop-color="#dce2f4"/>
+      <stop offset="100%" stop-color="#eaeaf6"/>
+    </linearGradient>
+
+    <!-- Subtle warm winter-window sunlight glow filtering softly across the snow -->
+    <radialGradient id="winter-sun" cx="1500" cy="175" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff5e6" stop-opacity=".42"/>
+      <stop offset="60%" stop-color="#fff6ec" stop-opacity=".14"/>
+      <stop offset="100%" stop-color="#fff6ec" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Sunset garnet-to-honey gradient for Kotoha's reward candy (echoing her glowing eyes) -->
+    <linearGradient id="candy-grad" x1="-18" y1="-12" x2="18" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2747d"/>
+      <stop offset="58%" stop-color="#f79a72"/>
+      <stop offset="100%" stop-color="#ffd578"/>
+    </linearGradient>
+
+    <!-- Delicate reusable geometric 6-arm background snow crystal -->
+    <g id="bg-flake" fill="none" stroke="#ffffff" stroke-linecap="round">
+      <path d="M0 -18V18M-15.6 -9L15.6 9M-15.6 9L15.6 -9" stroke-width="2"/>
+      <path d="M-4 -13L0 -9L4 -13M-4 13L0 9L4 13" stroke-width="1.6"/>
+      <path d="M9.5 -10L7.8 -4.5L13.5 -3.1M-9.5 10L-7.8 4.5L-13.5 3.1" stroke-width="1.6"/>
+      <path d="M13.5 3.1L7.8 4.5L9.5 10M-13.5 -3.1L-7.8 -4.5L-9.5 -10" stroke-width="1.6"/>
+      <circle r="3" fill="#ffffff" stroke="none"/>
+    </g>
+
+    <!-- Ethereal translucent white angel feather drifting gently in the snow (echoing No.342) -->
+    <g id="bg-feather">
+      <path d="M-24 6C-16 -7 -2 -14 14 -12C20 -11 24 -7 26 -3C19 -2 13 0 8 4L13 5C6 10 -6 12 -18 9L-24 6Z" fill="#ffffff" opacity=".64"/>
+      <path d="M-27 8C-11 2 5 -4 23 -4" fill="none" stroke="#eef2fc" stroke-width="1.8" stroke-linecap="round" opacity=".88"/>
+    </g>
+
+    <!-- Non-grid drifting winter snow & frost-crystal pattern -->
+    <pattern id="winter-snow" width="210" height="190" patternUnits="userSpaceOnUse" patternTransform="translate(960 12)">
+      <!-- Subtle soft drifting snow-breeze curves -->
+      <path d="M0 44Q52 24 105 44T210 44" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="6 14" opacity=".52"/>
+      <path d="M0 138Q52 158 105 138T210 138" fill="none" stroke="#b3c0e0" stroke-width="1.4" stroke-dasharray="4 14" opacity=".42"/>
+      <!-- Staggered delicate snowflakes -->
+      <use href="#bg-flake" transform="translate(46 48) scale(.86)" opacity=".72"/>
+      <use href="#bg-flake" transform="translate(154 134) rotate(18) scale(.74)" opacity=".64"/>
+      <!-- Tiny snow-crystal dots & frost diamonds -->
+      <g fill="#ffffff" opacity=".82">
+        <circle cx="132" cy="34" r="3.4"/>
+        <circle cx="184" cy="72" r="2.3"/>
+        <circle cx="24" cy="126" r="3.1"/>
+        <circle cx="96" cy="96" r="2.6"/>
+        <circle cx="72" cy="166" r="2.2"/>
+        <circle cx="192" cy="168" r="3"/>
+      </g>
+      <g fill="#b5c3e3" opacity=".42">
+        <path d="M104 20L108 26L104 32L100 26Z"/>
+        <path d="M16 74L19.5 79L16 84L12.5 79Z"/>
+        <path d="M118 158L121.5 163L118 168L114.5 163Z"/>
+      </g>
+    </pattern>
+
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+
+    <!-- Pure-vector chibi 89g triangle sandwich (Kotoha's favorite everyday comfort food) -->
+    <g id="sandwich-shape">
+      <path d="M-31 -4Q-31 -8 -26 -11L-5 -25Q-1 -28 4 -25L27 -9Q31 -6 31 -2V16Q31 22 25 22H-25Q-31 22 -31 16Z"/>
+    </g>
+
+    <g id="kotoha-sandwich" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#sandwich-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Bottom bread slice (soft ivory crumb + golden toasted crust base) -->
+      <path d="M-29 9H29V16Q29 21 24 21H-24Q-29 21 -29 16Z" fill="#fff7e8" stroke="#6b5663" stroke-width="2.2"/>
+      <path d="M-29 15.5Q-29 21 -24 21H24Q29 21 29 15.5V17.5Q29 21.5 24 21.5H-24Q-29 21.5 -29 17.5Z" fill="#e2aa6b" stroke="#6b5663" stroke-width="2.1"/>
+
+      <!-- Creamy egg-salad / cheddar cheese layer with cute peeking corner -->
+      <path d="M-27 5H27L25 12H2L-4 17.5L-11 12H-26Z" fill="#ffe17a" stroke="#6b5663" stroke-width="2.1"/>
+      <path d="M-9 12L-4 16L1 12Z" fill="#f5bd48" opacity=".55"/>
+
+      <!-- Two plump ruby-red tomato slices -->
+      <path d="M-24 1H-2Q-1 7 -7 9H-20Q-25 8 -24 1Z" fill="#f06e77" stroke="#6b5663" stroke-width="2.1"/>
+      <path d="M1 1H24Q25 8 20 9H7Q1 7 1 1Z" fill="#f06e77" stroke="#6b5663" stroke-width="2.1"/>
+      <path d="M-19 4H-8M7 4H18" stroke="#ffb3b8" stroke-width="1.8"/>
+
+      <!-- Crisp ruffled fresh-green lettuce peeking out along the front -->
+      <path d="M-30 -2C-27 6 -21 6 -17 2C-13 7 -6 7 -2 2C2 7 9 7 13 2C17 7 24 6 29 -1L28 -6H-28Z" fill="#99cc66" stroke="#6b5663" stroke-width="2.1"/>
+      <path d="M-25 0C-22 3 -19 2 -17 0M-11 0C-8 3 -5 2 -2 0M4 0C7 3 10 2 13 0M18 0C21 3 24 2 26 0" fill="none" stroke="#6ea342" stroke-width="1.5" opacity=".75"/>
+
+      <!-- Top triangle bread slice: golden toasted back crusts + soft creamy triangle top + thick cut front -->
+      <!-- Thick cut front edge of top bread -->
+      <path d="M-30 -5H30V-1Q30 2 26 2H-26Q-30 2 -30 -1Z" fill="#f7ead4" stroke="#6b5663" stroke-width="2.1"/>
+      <!-- Slanted toasted crust back rim -->
+      <path d="M-30 -5Q-31 -8 -26 -11L-5 -25Q-1 -28 4 -25L27 -9Q31 -6 30 -4L25 -3L-1 -21L-25 -3Z" fill="#e2aa6b" stroke="#6b5663" stroke-width="2.1"/>
+      <!-- Soft creamy-white bread top face -->
+      <path d="M-26 -4L-3 -20Q-1 -21.5 2 -20L26 -4Q27 -3 25 -2.5H-25Q-27 -3 -26 -4Z" fill="#fffaf0" stroke="#6b5663" stroke-width="2"/>
+      <!-- Tiny toasted bread-crumb gloss dots -->
+      <circle cx="-6" cy="-10" r="1.5" fill="#ebd6b5"/>
+      <circle cx="5" cy="-8" r="1.3" fill="#ebd6b5"/>
+      <circle cx="1" cy="-14" r="1.2" fill="#ebd6b5"/>
+    </g>
+
+    <!-- Pure-vector chibi Winter Tree Snow Globe ("Memories Under the Winter Tree") -->
+    <g id="snowglobe-shape">
+      <circle cx="0" cy="-10" r="30"/>
+      <path d="M-22 15H22L27 32Q27 36 22 36H-22Q-27 36 -27 32Z"/>
+    </g>
+
+    <g id="winter-snowglobe" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#snowglobe-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+      <clipPath id="globe-clip"><circle cx="0" cy="-10" r="29.2"/></clipPath>
+      <!-- Frosted sky glass interior -->
+      <circle cx="0" cy="-10" r="29.5" fill="#e9effd"/>
+      <g clip-path="url(#globe-clip)">
+        <!-- Soft dusk-periwinkle upper sky inside globe -->
+        <rect x="-32" y="-42" width="64" height="36" fill="#cedaf5" opacity=".72"/>
+        <!-- Soft warm winter sunset horizon glow -->
+        <ellipse cx="0" cy="9" rx="28" ry="12" fill="#fde4dc" opacity=".78"/>
+        <!-- Delicate miniature bare winter tree -->
+        <g fill="none" stroke="#7d6c7a" stroke-linecap="round">
+          <path d="M0 14C0 4 -1 -4 0 -13" stroke-width="3.2"/>
+          <path d="M-1 -2C-8 -7 -13 -12 -16 -18" stroke-width="2.3"/>
+          <path d="M0 -6C8 -11 13 -15 16 -21" stroke-width="2.2"/>
+          <path d="M0 -11C-4 -17 -5 -22 -4 -27" stroke-width="1.9"/>
+          <path d="M0 -12C4 -18 8 -22 10 -26" stroke-width="1.8"/>
+          <path d="M-9 -9C-14 -9 -18 -7 -21 -9" stroke-width="1.5"/>
+          <path d="M9 -13C14 -13 18 -11 21 -13" stroke-width="1.5"/>
+        </g>
+        <!-- Tiny fresh snow puffs resting on the branches -->
+        <g fill="#ffffff" opacity=".95">
+          <ellipse cx="-14" cy="-17" rx="4.2" ry="2.2" transform="rotate(-18 -14 -17)"/>
+          <ellipse cx="14" cy="-19" rx="4.2" ry="2.2" transform="rotate(16 14 -19)"/>
+          <ellipse cx="2" cy="-24" rx="4.5" ry="2.3"/>
+          <ellipse cx="-18" cy="-10" rx="3" ry="1.7"/>
+          <ellipse cx="18" cy="-14" rx="3" ry="1.7"/>
+        </g>
+        <!-- Gentle falling snow specks inside the dome -->
+        <g fill="#ffffff">
+          <circle cx="-16" cy="-26" r="1.8"/>
+          <circle cx="15" cy="-29" r="1.6"/>
+          <circle cx="-12" cy="1" r="1.6"/>
+          <circle cx="13" cy="-2" r="1.8"/>
+          <circle cx="-21" cy="-2" r="1.3"/>
+          <circle cx="20" cy="-4" r="1.4"/>
+        </g>
+        <!-- Fluffy curved snow hill at the foot of the winter tree -->
+        <path d="M-32 10Q-12 3 0 8T32 10V24H-32Z" fill="#ffffff"/>
+        <path d="M-32 14Q-10 9 4 13T32 13V24H-32Z" fill="#e5eaf7" opacity=".7"/>
+        <!-- Glossy glass dome highlight -->
+        <path d="M-21 -19A24 24 0 0 1 -7 -32" fill="none" stroke="#ffffff" stroke-width="3.8" opacity=".88"/>
+        <circle cx="-23" cy="-10" r="2.2" fill="#ffffff" opacity=".85"/>
+      </g>
+      <!-- Glass dome outline -->
+      <circle cx="0" cy="-10" r="29.5" fill="none" stroke="#6b5663" stroke-width="2.3"/>
+      <!-- Warm cream-gold keepsake pedestal base -->
+      <path d="M-21 16H21L26 32Q26 35.5 21.5 35.5H-21.5Q-26 35.5 -26 32Z" fill="#f7e6c4" stroke="#6b5663" stroke-width="2.2"/>
+      <path d="M-23 26H23L26 32Q26 35.5 21.5 35.5H-21.5Q-26 35.5 -26 32Z" fill="#e6c48a" opacity=".72"/>
+      <path d="M-21 16H21L26 32Q26 35.5 21.5 35.5H-21.5Q-26 35.5 -26 32Z" fill="none" stroke="#6b5663" stroke-width="2.2"/>
+      <!-- Tiny garnet-crimson ribbon emblem on base (echoing Kotoha's red ribbon & eyes) -->
+      <path d="M0 26L-7 22Q-10 26 -7 30Z" fill="#e36d78" stroke="#6b5663" stroke-width="1.6"/>
+      <path d="M0 26L7 22Q10 26 7 30Z" fill="#e36d78" stroke="#6b5663" stroke-width="1.6"/>
+      <circle cx="0" cy="26" r="2.6" fill="#ffd86e" stroke="#6b5663" stroke-width="1.5"/>
+    </g>
+
+    <!-- Pure-vector chibi wrapped sunset-garnet candy ("rewarding Kotoha a candy next second") -->
+    <g id="candy-shape">
+      <!-- Left pleated wrapper tail -->
+      <path d="M-16 0L-31 -13Q-35 -6 -32 0Q-35 6 -31 13Z"/>
+      <!-- Right pleated wrapper tail -->
+      <path d="M16 0L31 -13Q35 -6 32 0Q35 6 31 13Z"/>
+      <!-- Plump oval candy center -->
+      <ellipse cx="0" cy="0" rx="19.5" ry="14.5"/>
+    </g>
+
+    <g id="kotoha-candy" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#candy-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Left & right ruffled pastel rose-frosted wrapper tails -->
+      <path d="M-16 0L-30 -12.5Q-33.5 -6 -31 0Q-33.5 6 -30 12.5Z" fill="#fde3e7" stroke="#6b5663" stroke-width="2.2"/>
+      <path d="M16 0L30 -12.5Q33.5 -6 31 0Q33.5 6 30 12.5Z" fill="#fde3e7" stroke="#6b5663" stroke-width="2.2"/>
+      <!-- Wrapper pleat fold lines -->
+      <g fill="none" stroke="#db929c" stroke-width="1.7">
+        <path d="M-19 -1L-29 -5M-19 1L-29 5"/>
+        <path d="M19 -1L29 -5M19 1L29 5"/>
+      </g>
+
+      <!-- Plump glossy garnet-amber candy body -->
+      <clipPath id="candy-clip"><ellipse cx="0" cy="0" rx="19" ry="14"/></clipPath>
+      <ellipse cx="0" cy="0" rx="19.2" ry="14.2" fill="url(#candy-grad)"/>
+      <g clip-path="url(#candy-clip)">
+        <!-- Cute cream-white candy swirl stripes -->
+        <path d="M-13 -16Q-6 0 -13 16" fill="none" stroke="#fff5e6" stroke-width="4.4" opacity=".82"/>
+        <path d="M1 -16Q8 0 1 16" fill="none" stroke="#fff5e6" stroke-width="4.4" opacity=".82"/>
+        <path d="M14 -16Q20 0 14 16" fill="none" stroke="#fff5e6" stroke-width="3.8" opacity=".76"/>
+        <!-- Soft warm lower cel shading -->
+        <path d="M-20 4C-12 13 8 15 20 3V16H-20Z" fill="#c74656" opacity=".28"/>
+        <!-- Crisp glossy sugar shine -->
+        <ellipse cx="-6.5" cy="-6.5" rx="6.8" ry="2.8" transform="rotate(-14 -6.5 -6.5)" fill="#ffffff" opacity=".88"/>
+        <circle cx="4.5" cy="-7.2" r="1.9" fill="#ffffff" opacity=".86"/>
+      </g>
+      <ellipse cx="0" cy="0" rx="19.2" ry="14.2" fill="none" stroke="#6b5663" stroke-width="2.3"/>
+      <!-- Little pinched golden-cream wrapper knots -->
+      <ellipse cx="-18" cy="0" rx="2.8" ry="4.4" fill="#ffe188" stroke="#6b5663" stroke-width="1.9"/>
+      <ellipse cx="18" cy="0" rx="2.8" ry="4.4" fill="#ffe188" stroke="#6b5663" stroke-width="1.9"/>
+    </g>
+  </defs>
+
+  <!-- Crisp snow-white main background & pale frost-periwinkle lower wave -->
+  <rect width="1920" height="1080" fill="#f9fafe"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#e9edf8"/>
+  <use href="#panel" fill="url(#winter-sky)" stroke="#eef1fa" stroke-width="20"/>
+  <use href="#panel" fill="url(#winter-sun)"/>
+  <use href="#panel" fill="url(#winter-snow)"/>
+
+  <!-- Graceful frosted bare winter tree branches & drifting pure-white angel feathers -->
+  <g clip-path="url(#sky)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top-left winter branch -->
+    <g stroke="#a7b3d1" opacity=".58">
+      <path d="M950 18C1035 42 1108 62 1205 112" stroke-width="5.2"/>
+      <path d="M1058 50C1104 34 1152 24 1208 32" stroke-width="3.2"/>
+      <path d="M1118 70C1145 102 1168 122 1196 140" stroke-width="2.6"/>
+      <path d="M1146 31C1168 15 1192 8 1220 4" stroke-width="2.1"/>
+      <path d="M1160 89C1195 79 1226 78 1252 86" stroke-width="2.2"/>
+    </g>
+    <!-- Soft snow caps perched along the top-left branch -->
+    <g fill="#ffffff" opacity=".82">
+      <ellipse cx="1032" cy="39" rx="18" ry="4.5" transform="rotate(15 1032 39)"/>
+      <ellipse cx="1128" cy="29" rx="16" ry="3.8" transform="rotate(-10 1128 29)"/>
+      <ellipse cx="1182" cy="96" rx="13" ry="3.4" transform="rotate(24 1182 96)"/>
+      <circle cx="1208" cy="32" r="4"/>
+      <circle cx="1252" cy="86" r="3.4"/>
+      <circle cx="1196" cy="140" r="3.4"/>
+    </g>
+
+    <!-- Top-right winter branch -->
+    <g stroke="#a7b3d1" opacity=".56">
+      <path d="M1935 30C1862 52 1795 70 1720 112" stroke-width="4.8"/>
+      <path d="M1848 56C1804 34 1762 22 1712 24" stroke-width="3"/>
+      <path d="M1785 78C1758 104 1738 124 1714 138" stroke-width="2.4"/>
+      <path d="M1872 48C1886 78 1898 96 1916 112" stroke-width="2.3"/>
+    </g>
+    <!-- Soft snow caps perched along the top-right branch -->
+    <g fill="#ffffff" opacity=".82">
+      <ellipse cx="1876" cy="44" rx="16" ry="4.2" transform="rotate(-16 1876 44)"/>
+      <ellipse cx="1776" cy="32" rx="15" ry="3.6" transform="rotate(14 1776 32)"/>
+      <circle cx="1712" cy="24" r="3.8"/>
+      <circle cx="1720" cy="112" r="3.4"/>
+      <circle cx="1714" cy="138" r="3"/>
+    </g>
+
+    <!-- Subtle drifting pure-white angel feathers -->
+    <use href="#bg-feather" transform="translate(1082 114) rotate(24) scale(.92)"/>
+    <use href="#bg-feather" transform="translate(1224 384) rotate(-22) scale(.8)"/>
+    <use href="#bg-feather" transform="translate(1736 168) rotate(-30) scale(.88)"/>
+    <use href="#bg-feather" transform="translate(1872 396) rotate(28) scale(.76)"/>
+
+    <!-- Airy winter breeze ribbon accents -->
+    <path d="M1040 202Q1142 162 1246 196" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 12" opacity=".84"/>
+    <path d="M1715 244Q1822 204 1945 246" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 12" opacity=".82"/>
+  </g>
+
+  <!-- Left & right Kotoha winter-memory decorations -->
+  <!-- Warm sunset-garnet, frost-periwinkle & daisy-gold sparkles -->
+  <g fill="#eb7d82" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1204 114) rotate(-8) scale(1.02)"/>
+    <use href="#spark" transform="translate(1874 236) rotate(8) scale(.88)"/>
+  </g>
+  <g fill="#849be0" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1736 106) rotate(10) scale(.84)"/>
+    <use href="#spark" transform="translate(1134 348) rotate(-8) scale(.76)"/>
+  </g>
+  <g fill="#f9cc66" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1872 444) scale(.86)"/>
+    <use href="#spark" transform="translate(1764 232) rotate(6) scale(.62)"/>
+    <use href="#spark" transform="translate(1112 164) rotate(-6) scale(.62)"/>
+  </g>
+
+  <!-- Crisp white sparkles & soft drifting snow dots -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(1246 146) scale(.54)"/>
+    <use href="#spark" transform="translate(1884 190) scale(.46)"/>
+    <use href="#spark" transform="translate(1756 64) scale(.52)"/>
+    <circle cx="1096" cy="212" r="5.5"/>
+    <circle cx="1228" cy="316" r="5"/>
+    <circle cx="1882" cy="382" r="5.5"/>
+    <circle cx="1862" cy="84" r="4.5"/>
+    <circle cx="1742" cy="184" r="4.5"/>
+  </g>
+
+  <!-- Left centerpiece (clear of left twin-tail): 89g triangle sandwich -->
+  <use href="#kotoha-sandwich" transform="translate(1152 252) rotate(-10) scale(1.06)"/>
+
+  <!-- Top-right centerpiece (spacious sky zone): Winter Tree Snow Globe -->
+  <use href="#winter-snowglobe" transform="translate(1820 144) rotate(7) scale(1.04)"/>
+
+  <!-- Mid-right centerpiece (above sweeping right twin-tail): glowing garnet-amber reward candy -->
+  <use href="#kotoha-candy" transform="translate(1834 320) rotate(-18) scale(1.02)"/>
+
+  <!-- White rounded data panel (illustration and text are composited at runtime) -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#cdd5ea"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="#ffffff"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#f1f4fc"/>
+
+  <!-- Dividers and user icon -->
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#d8dff0"/>
+    <g transform="translate(586 82)" stroke="#858ca8" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+
+  <!-- Metric icons in Kotoha's serene winter-sky periwinkle -->
+  <g stroke="#6377bc" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#dde5fb"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

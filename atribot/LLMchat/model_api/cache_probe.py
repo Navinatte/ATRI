@@ -97,8 +97,11 @@ def _counts(usage):
     tokens = oc.get("tokens") if isinstance(oc, dict) else None
     tokens = tokens if isinstance(tokens, dict) else {}
     details = details if isinstance(details, dict) else {}
+    cached = details.get("cached_tokens")
+    if cached is None:
+        cached = usage.get("prompt_cache_hit_tokens")
     counts = {
-        "prompt": usage.get("prompt_tokens"), "cached": details.get("cached_tokens"),
+        "prompt": usage.get("prompt_tokens"), "cached": cached,
         "completion": usage.get("completion_tokens"), "cost_usd": usage.get("cost"),
         "input": tokens.get("input"), "read": tokens.get("cache_read"),
         "write5m": tokens.get("cache_write_5m"), "write1h": tokens.get("cache_write_1h"),
@@ -115,6 +118,13 @@ def cache_counts(row):
     if all(type(v) is int and v >= 0 for v in billed) and sum(billed) > 0:
         return billed[1], sum(billed), "billing"
     return None, prompt if type(prompt) is int and prompt > 0 else None, None
+
+
+def usage_cache_counts(usage):
+    """从响应 usage/metadata 返回 (命中, 总输入, 来源)。"""
+    if not isinstance(usage, dict):
+        return None, None, None
+    return cache_counts(_counts(usage))
 
 
 def cache_brief(row):

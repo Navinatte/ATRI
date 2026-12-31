@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+    <pattern id="grid" width="152" height="152" patternUnits="userSpaceOnUse" patternTransform="translate(1185 126) rotate(-12)">
+      <rect width="152" height="152" fill="#ede6ff"/>
+      <g fill="none" stroke="#d8cbf3">
+        <path stroke-width="1.25" opacity=".8" d="M0 38H152M0 76H152M0 114H152M38 0V152M76 0V152M114 0V152"/>
+        <path stroke-width="2.2" d="M0 1H152M1 0V152"/>
+      </g>
+      <use href="#spark" transform="translate(76 76) scale(.31)" fill="#fff" opacity=".94"/>
+    </pattern>
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+    <g id="leaf" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 0C-47 -10 -27 -59 -8 -84C-3 -58 36 -21 0 0Z" fill="#92d5bd" stroke="#fff" stroke-width="6"/>
+      <path d="M0 -4C-8 -31 -15 -40 -8 -74C-3 -56 29 -21 0 -4" fill="#73c5b2"/>
+      <path d="M1 4Q-15 -28 -9 -58M-7 -17L-19 -31M-9 -29L1 -44" stroke="#f6fffb" stroke-width="3.6" fill="none"/>
+    </g>
+    <g id="crystal" stroke-linejoin="round">
+      <path d="M0 -54L36 -9L0 54L-36 -9Z" fill="#ab89ea" stroke="white" stroke-width="10"/>
+      <path d="M0 -54L-36 -9L-13 0Z" fill="#cfbcff"/>
+      <path d="M0 -54L36 -9L13 0Z" fill="#bba3f5"/>
+      <path d="M0 -54L13 0L-13 0Z" fill="#f3edff"/>
+      <path d="M0 54L13 0L-13 0Z" fill="#c6a9ff"/>
+      <path d="M0 54L36 -9L13 0Z" fill="#9374d8"/>
+      <path d="M-36 -9L-13 0H13L36 -9M0 -54L-13 0L0 54L13 0Z" fill="none" stroke="#fff" stroke-width="1.8" opacity=".85"/>
+    </g>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#faf8ff"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#eee7ff"/>
+  <use href="#panel" fill="url(#grid)" stroke="#f3eeff" stroke-width="20"/>
+  <g clip-path="url(#sky)" fill="none" stroke-linecap="round">
+    <path d="M1026 300Q1224 -65 1518 59M1708 32Q1934 192 1887 514" stroke="#fff" stroke-width="3.5" stroke-dasharray="6 12"/>
+    <path d="M1050 72Q1170 341 1314 348M1755 332Q1880 248 1965 272" stroke="#bca6ed" stroke-width="2.5" stroke-dasharray="3 11" opacity=".8"/>
+  </g>
+
+  <!-- Botanical samples and the star tracks -->
+  <g fill="#a6d8fa" stroke="#fff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1182 89) rotate(-8) scale(1.13)"/>
+    <use href="#spark" transform="translate(1859 252) rotate(7) scale(.96)"/>
+    <use href="#spark" transform="translate(1113 401) scale(.64)"/>
+  </g>
+  <g fill="white">
+    <use href="#spark" transform="translate(1222 133) scale(.64)"/>
+    <use href="#spark" transform="translate(1882 215) scale(.48)"/>
+    <use href="#spark" transform="translate(1797 295) scale(.61)"/>
+    <circle cx="1096" cy="199" r="6"/><circle cx="1219" cy="291" r="7"/>
+    <circle cx="1788" cy="62" r="7"/><circle cx="1868" cy="391" r="6"/>
+  </g>
+  <g transform="translate(1152 258) rotate(-8)">
+    <use href="#leaf" transform="translate(2 2) rotate(35) scale(1.05)"/>
+    <use href="#leaf" transform="translate(-8 4) rotate(-55) scale(.8)"/>
+    <path d="M0 1L-6 15" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g fill="#ffce79" stroke="#fff" stroke-width="3.8" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1152 362) rotate(7) scale(1.25)"/>
+    <use href="#spark" transform="translate(1873 470) scale(.92)"/>
+  </g>
+  <g transform="translate(1813 142) rotate(-24)">
+    <ellipse rx="73" ry="28" fill="none" stroke="#fff" stroke-width="6"/>
+    <ellipse rx="73" ry="28" fill="none" stroke="#ab8ede" stroke-width="2.4"/>
+    <use href="#spark" fill="#ffce79" stroke="#fff" stroke-width="2.9" stroke-linejoin="round" transform="rotate(32) scale(1.83)"/>
+    <path d="M-9 -6L-1 -24L2 -6Z" fill="#fff2b8"/>
+    <use href="#spark" fill="#ad91ed" stroke="#fff" stroke-width="5" stroke-linejoin="round" transform="translate(67 11) rotate(15) scale(.78)"/>
+    <circle cx="-62" cy="-15" r="6.8" fill="#a6d8fa" stroke="#fff" stroke-width="3"/>
+  </g>
+  <use href="#crystal" transform="translate(1834 341) rotate(14) scale(.88)"/>
+
+  <!-- The illustration and text are added at runtime. -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#dad0f3"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="white"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#f3efff"/>
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#e1d8f6"/>
+    <g transform="translate(586 82)" stroke="#a594c8" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+  <g stroke="#9475d6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#e2d5ff"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

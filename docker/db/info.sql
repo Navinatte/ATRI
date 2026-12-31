@@ -118,6 +118,7 @@ CREATE TABLE token_statistics (
     prompt_tokens INT DEFAULT 0,
     completion_tokens INT DEFAULT 0,
     total_tokens INT DEFAULT 0,
+    cached_tokens INT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(user_id)
         ON DELETE CASCADE ON UPDATE CASCADE,
@@ -182,6 +183,7 @@ COMMENT ON TABLE permissions IS '权限控制表';
 COMMENT ON TABLE message IS '接收过的聊天记录消息表';
 COMMENT ON TABLE chat_context IS '聊天的上下文缓存表';
 COMMENT ON COLUMN chat_context.play_role IS '当前使用的角色设定名（对应 character_setting 下的文件名），NULL 表示默认角色';
+COMMENT ON COLUMN token_statistics.cached_tokens IS '本次请求命中的提示词缓存 token 数，NULL 表示供应商未上报';
 COMMENT ON TABLE atri_memory IS '记忆表：存储用户记忆、群聊话题及知识库条目，支持向量检索与全文检索';
 
 COMMENT ON COLUMN atri_memory.user_id IS 'NULL=知识库条目；有值=用户相关记忆';

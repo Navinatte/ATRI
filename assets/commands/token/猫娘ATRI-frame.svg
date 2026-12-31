@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+
+    <!-- Subtle paw silhouette used inside the pastel maid-cafe wallpaper -->
+    <g id="mini-paw" fill="#ffffff" opacity=".52">
+      <ellipse cx="0" cy="4" rx="7.5" ry="5.8"/>
+      <circle cx="-8.5" cy="-4.5" r="2.8"/>
+      <circle cx="-3" cy="-8.5" r="2.8"/>
+      <circle cx="3" cy="-8.5" r="2.8"/>
+      <circle cx="8.5" cy="-4.5" r="2.8"/>
+    </g>
+
+    <!-- British pastel maid-cafe wallpaper: soft slate-blue stripes, pearl polka dots & subtle paw watermarks (non-grid!) -->
+    <pattern id="maid-cafe" width="156" height="156" patternUnits="userSpaceOnUse" patternTransform="translate(1160 80) rotate(-12)">
+      <rect width="156" height="156" fill="#dce6ee"/>
+      <!-- Soft vertical Victorian maid stripes with delicate lace pinstripes -->
+      <rect x="0" y="0" width="52" height="156" fill="#d2dfe9" opacity=".68"/>
+      <path d="M52 0V156M104 0V156" stroke="#ffffff" stroke-width="1.8" opacity=".65"/>
+      <path d="M56 0V156M100 0V156" stroke="#bfd1df" stroke-width="1.1" stroke-dasharray="3 6" opacity=".7"/>
+      <!-- Gentle pearl polka dots -->
+      <circle cx="26" cy="39" r="4.2" fill="#ffffff" opacity=".78"/>
+      <circle cx="26" cy="117" r="4.2" fill="#ffffff" opacity=".78"/>
+      <circle cx="130" cy="78" r="4.2" fill="#ffffff" opacity=".78"/>
+      <!-- Subtle hidden cat paw watermarks -->
+      <use href="#mini-paw" transform="translate(78 39) rotate(-12) scale(.86)"/>
+      <use href="#mini-paw" transform="translate(130 14) rotate(14) scale(.72)"/>
+      <use href="#mini-paw" transform="translate(78 117) rotate(10) scale(.82)"/>
+    </pattern>
+
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+
+    <!-- Pure-vector chibi fluffy cat paw with pastel coral pads -->
+    <g id="paw-shape">
+      <ellipse cx="-26" cy="-16" rx="11.5" ry="14" transform="rotate(-24 -26 -16)"/>
+      <ellipse cx="-9" cy="-29" rx="11" ry="14" transform="rotate(-8 -9 -29)"/>
+      <ellipse cx="10" cy="-29" rx="11" ry="14" transform="rotate(8 10 -29)"/>
+      <ellipse cx="27" cy="-16" rx="11.5" ry="14" transform="rotate(24 27 -16)"/>
+      <path d="M-29 4C-31 -13 -16 -24 0 -24C16 -24 31 -13 29 4C28 21 16 32 0 32C-16 32 -28 21 -29 4Z"/>
+    </g>
+
+    <g id="cat-paw" stroke-linecap="round" stroke-linejoin="round">
+      <!-- White sticker outline -->
+      <use href="#paw-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+      <!-- Soft cream-white fluffy cat paw base -->
+      <g fill="#fff8f5" stroke="#6c5658" stroke-width="2.3">
+        <ellipse cx="-26" cy="-16" rx="11.5" ry="14" transform="rotate(-24 -26 -16)"/>
+        <ellipse cx="-9" cy="-29" rx="11" ry="14" transform="rotate(-8 -9 -29)"/>
+        <ellipse cx="10" cy="-29" rx="11" ry="14" transform="rotate(8 10 -29)"/>
+        <ellipse cx="27" cy="-16" rx="11.5" ry="14" transform="rotate(24 27 -16)"/>
+      </g>
+      <path d="M-29 4C-31 -13 -16 -24 0 -24C16 -24 31 -13 29 4C28 21 16 32 0 32C-16 32 -28 21 -29 4Z" fill="#fff8f5"/>
+      <!-- Soft milk-taupe underside shading echoing Catgirl ATRI's hair -->
+      <path d="M-28 11C-24 24 -13 31 0 31C13 31 24 24 28 11C21 20 11 24 0 24C-11 24 -21 20 -28 11Z" fill="#ebe0de" opacity=".78"/>
+      <path d="M-29 4C-31 -13 -16 -24 0 -24C16 -24 31 -13 29 4C28 21 16 32 0 32C-16 32 -28 21 -29 4Z" fill="none" stroke="#6c5658" stroke-width="2.4"/>
+      <!-- Soft coral-pink toe beans & main pad (echoing ear inner pink & red tie) -->
+      <g fill="#f69fa7">
+        <ellipse cx="-26" cy="-15" rx="6.2" ry="8" transform="rotate(-24 -26 -15)"/>
+        <ellipse cx="-9" cy="-28" rx="6" ry="8" transform="rotate(-8 -9 -28)"/>
+        <ellipse cx="10" cy="-28" rx="6" ry="8" transform="rotate(8 10 -28)"/>
+        <ellipse cx="27" cy="-15" rx="6.2" ry="8" transform="rotate(24 27 -15)"/>
+        <path d="M0 -8C9 -8 18 1 18 11C18 19 11 22 4 19C1 18 -1 18 -4 19C-11 22 -18 19 -18 11C-18 1 -9 -8 0 -8Z"/>
+      </g>
+      <!-- Plump pad shading & glossy highlights -->
+      <path d="M-16 14C-14 20 -8 21 -3 19C-1 18 1 18 3 19C8 21 14 20 16 14C10 17 4 16 0 15C-4 16 -10 17 -16 14Z" fill="#e17684" opacity=".62"/>
+      <ellipse cx="-6" cy="2" rx="5.2" ry="2.8" transform="rotate(-20 -6 2)" fill="#ffe0e4" opacity=".9"/>
+      <circle cx="-11" cy="-31" r="1.8" fill="#ffe6e9" opacity=".9"/>
+      <circle cx="8" cy="-31" r="1.8" fill="#ffe6e9" opacity=".9"/>
+    </g>
+
+    <!-- Pure-vector chibi golden cat bell with crimson maid ribbon bow -->
+    <g id="bell-shape">
+      <path d="M0 -24C-12 -39 -28 -36 -27 -24C-27 -15 -14 -13 -4 -17L0 -18L4 -17C14 -13 27 -15 27 -24C28 -36 12 -39 0 -24Z"/>
+      <circle cx="0" cy="7" r="24"/>
+    </g>
+
+    <g id="cat-bell" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#bell-shape" fill="#ffffff" stroke="#ffffff" stroke-width="13.5"/>
+      <!-- Round golden bell body -->
+      <circle cx="0" cy="7" r="24" fill="#fbd784"/>
+      <path d="M-21 16C-15 26 -2 32 10 28C19 25 24 16 24 6C17 18 5 23 -10 21C-15 20 -18 18 -21 16Z" fill="#e6ac48" opacity=".78"/>
+      <!-- Bell waist groove & keyhole slit -->
+      <path d="M-23 5Q0 12 23 5" fill="none" stroke="#c78a32" stroke-width="2.4" opacity=".82"/>
+      <circle cx="0" cy="15" r="4.6" fill="#6b4e43"/>
+      <path d="M0 15V27" stroke="#6b4e43" stroke-width="3"/>
+      <ellipse cx="-9" cy="-4" rx="6.5" ry="3.4" transform="rotate(-28 -9 -4)" fill="#fff8de" opacity=".92"/>
+      <circle cx="0" cy="7" r="24" fill="none" stroke="#755548" stroke-width="2.3"/>
+      <!-- Crimson ribbon bow echoing Catgirl ATRI's red maid tie -->
+      <path d="M-3 -19C-13 -36 -28 -34 -27 -23C-27 -15 -14 -13 -3 -16Z" fill="#df6176" stroke="#723c48" stroke-width="2.2"/>
+      <path d="M3 -19C13 -36 28 -34 27 -23C27 -15 14 -13 3 -16Z" fill="#df6176" stroke="#723c48" stroke-width="2.2"/>
+      <path d="M-20 -24C-15 -28 -10 -27 -6 -22M20 -24C15 -28 10 -27 6 -22" fill="none" stroke="#ffb3c0" stroke-width="2" opacity=".78"/>
+      <circle cx="0" cy="-18" r="5.2" fill="#e97185" stroke="#723c48" stroke-width="2.2"/>
+    </g>
+
+    <!-- Pure-vector chibi maid-cafe teacup with floating latte-art heart -->
+    <g id="teacup-shape">
+      <!-- Floating heart steam -->
+      <path d="M-2 -34C-13 -42 -17 -49 -15 -55C-13 -60 -6 -61 -2 -55C2 -61 9 -60 11 -55C13 -49 9 -42 -2 -34Z"/>
+      <!-- Handle -->
+      <path d="M27 -12C44 -14 48 6 33 14C27 17 22 15 20 11"/>
+      <!-- Cup & saucer -->
+      <path d="M-33 -18H31V0C31 19 16 29 -1 29C-18 29 -33 19 -33 0Z"/>
+      <ellipse cx="-1" cy="28" rx="40" ry="10"/>
+    </g>
+
+    <g id="teacup" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#teacup-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Saucer -->
+      <ellipse cx="-1" cy="28" rx="39" ry="9.5" fill="#eef4f8" stroke="#68595f" stroke-width="2.3"/>
+      <ellipse cx="-1" cy="27.5" rx="25" ry="5" fill="#d3e0ea" opacity=".75"/>
+
+      <!-- Cup handle -->
+      <path d="M27 -12C43 -13 46 6 32 13C27 16 22 14 20 10" fill="none" stroke="#68595f" stroke-width="7.5"/>
+      <path d="M27 -12C43 -13 46 6 32 13C27 16 22 14 20 10" fill="none" stroke="#ffffff" stroke-width="3.2"/>
+
+      <!-- Cream porcelain cup body -->
+      <path d="M-32 -18H30V0C30 18 16 27 -1 27C-18 27 -32 18 -32 0Z" fill="#ffffff"/>
+      <!-- Soft British slate-blue maid ribbon band on cup -->
+      <path d="M-31 -5H29V4H-31Z" fill="#89aec9" opacity=".88"/>
+      <path d="M-31 -5H29M-31 4H29" stroke="#f5cb75" stroke-width="1.8"/>
+      <!-- Soft lower cup shading -->
+      <path d="M-28 11C-22 22 -11 26 -1 26C11 26 22 21 27 10C18 18 8 21 -1 21C-12 21 -21 17 -28 11Z" fill="#dce6ee" opacity=".78"/>
+      <!-- Tiny crimson heart emblem on cup -->
+      <path d="M-1 6C-6 2 -8 -1 -7 -4C-6 -7 -2 -7 -1 -4C0 -7 4 -7 5 -4C6 -1 4 2 -1 6Z" fill="#df6176"/>
+      <!-- Cup outline & warm tea surface -->
+      <path d="M-32 -18H30V0C30 18 16 27 -1 27C-18 27 -32 18 -32 0Z" fill="none" stroke="#68595f" stroke-width="2.3"/>
+      <ellipse cx="-1" cy="-18" rx="31" ry="7.5" fill="#fffdf9" stroke="#68595f" stroke-width="2.3"/>
+      <ellipse cx="-1" cy="-18" rx="25" ry="4.8" fill="#e6b086"/>
+      <ellipse cx="-6" cy="-18.5" rx="9" ry="2" fill="#f7d7bc" opacity=".85"/>
+
+      <!-- Floating cute pink steam heart -->
+      <path d="M-2 -34C-12 -41 -16 -48 -14 -54C-12 -59 -5 -60 -2 -54C1 -60 8 -59 10 -54C12 -48 8 -41 -2 -34Z" fill="#f48498" stroke="#75434d" stroke-width="2.1"/>
+      <ellipse cx="-7" cy="-52" rx="3" ry="1.8" transform="rotate(-28 -7 -52)" fill="#ffe0e6" opacity=".95"/>
+    </g>
+  </defs>
+
+  <!-- Cloud-mist milk background (clean & versatile default theme for all unstyled roles) -->
+  <rect width="1920" height="1080" fill="#f7f9fb"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#e5ecf2"/>
+  <use href="#panel" fill="url(#maid-cafe)" stroke="#edf3f8" stroke-width="20"/>
+
+  <!-- Delicate maid apron scalloped lace trim & airy ribbon trails clipped to the patterned area -->
+  <g clip-path="url(#sky)" fill="none" stroke-linecap="round">
+    <path d="M880 -10C1154 30 1015 306 1281 399" stroke="#ffffff" stroke-width="6" stroke-dasharray="1 18" opacity=".92"/>
+    <path d="M1025 142Q1150 84 1285 130" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 12" opacity=".84"/>
+    <path d="M1682 64Q1786 24 1938 78" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 12" opacity=".82"/>
+    <path d="M1745 344Q1842 308 1952 346" stroke="#99b6cc" stroke-width="2.2" stroke-dasharray="4 11" opacity=".7"/>
+  </g>
+
+  <!-- Left & right Catgirl Maid ATRI decorations -->
+  <!-- Slate-sky & berry-rose sparkles -->
+  <g fill="#7fa8c8" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1176 90) rotate(-8) scale(1.06)"/>
+    <use href="#spark" transform="translate(1862 316) rotate(8) scale(.92)"/>
+  </g>
+  <g fill="#f07d92" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1106 312) rotate(10) scale(.78)"/>
+    <use href="#spark" transform="translate(1842 406) rotate(-8) scale(1.02)"/>
+  </g>
+  <g fill="#fbd57c" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1196 446) rotate(6) scale(.86)"/>
+    <use href="#spark" transform="translate(1874 470) scale(.88)"/>
+  </g>
+
+  <!-- White sparkles & tiny lace pearl dots -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(1224 128) scale(.56)"/>
+    <use href="#spark" transform="translate(1758 84) scale(.54)"/>
+    <use href="#spark" transform="translate(1882 276) scale(.46)"/>
+    <use href="#spark" transform="translate(1796 444) scale(.52)"/>
+    <circle cx="1096" cy="172" r="6"/><circle cx="1222" cy="296" r="6"/>
+    <circle cx="1880" cy="368" r="5.5"/>
+  </g>
+
+  <!-- Left top-mid centerpiece: fluffy pastel cat paw -->
+  <use href="#cat-paw" transform="translate(1148 228) rotate(-12) scale(1.02)"/>
+
+  <!-- Left lower-mid centerpiece: crimson-bow golden cat bell -->
+  <use href="#cat-bell" transform="translate(1152 374) rotate(10) scale(.92)"/>
+
+  <!-- Right top centerpiece (clear above the raised black tail): maid-cafe teacup -->
+  <use href="#teacup" transform="translate(1826 146) rotate(9) scale(.98)"/>
+
+  <!-- White rounded data panel (illustration and text are composited at runtime) -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#cddbe6"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="#ffffff"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#eff4f8"/>
+
+  <!-- Dividers and user icon -->
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#dbe5ee"/>
+    <g transform="translate(586 82)" stroke="#8595a3" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+
+  <!-- Metric icons in Catgirl ATRI's crimson maid-tie berry red -->
+  <g stroke="#cf4d62" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#ffdbe2"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

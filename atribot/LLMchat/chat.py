@@ -46,7 +46,7 @@ from atribot.LLMchat.media_processor import MediaProcessor
 from atribot.LLMchat.memory.memory_system import MemorySystem
 from atribot.LLMchat.memory.user_info_system import UserSystem
 from atribot.LLMchat.model_api.ai_connection_manager import LLMConnectionManager
-from atribot.LLMchat.model_api.cache_probe import CacheStep
+from atribot.LLMchat.model_api.cache_probe import CacheStep, usage_cache_counts
 from atribot.LLMchat.prepare_model_prompt import build_prompt
 from atribot.LLMchat.skills.skills_manager import SkillsManager
 from atribot.LLMchat.token_manage import TokenManager
@@ -200,14 +200,20 @@ class ChatBasics(ABC):
         """
         metadata = getattr(response, "metadata", None) or {}
         prompt_tokens = metadata.get("prompt_tokens") or 0
-        details = metadata.get("prompt_tokens_details") or {}
-        cached = details.get("cached_tokens")
+        cached, _total, _source = usage_cache_counts(metadata)
         if not prompt_tokens or cached is None:
             return
         log.info(
             f"[{uid}]前缀缓存命中 {cached}/{prompt_tokens} = {cached / prompt_tokens:.2%}",
             extra={"file_only": True},  # 终端已按 HTTP 请求显示，保留旧文件日志供历史对照。
         )
+
+    @staticmethod
+    def _cache_hit_tokens(response) -> int | None:
+        """取本次响应命中的缓存 token 数；未上报或口径不一致时返回 None。"""
+        metadata = getattr(response, "metadata", None) or {}
+        cached, _total, source = usage_cache_counts(metadata)
+        return cached if source == "usage" else None
 
     def _static_system_prompt(self, preset_name: str) -> str:
         """组装跨轮不变的静态 system 段(挂在人设后,供前缀缓存命中)
@@ -712,7 +718,8 @@ class GroupChat(ChatBasics):
                     prompt_tokens=response.metadata.get("prompt_tokens", 0),
                     completion_tokens=response.metadata.get("completion_tokens", 0),
                     total_tokens=total_tokens,
-                    model_name=response.model
+                    model_name=response.model,
+                    cached_tokens=self._cache_hit_tokens(response)
                 )
             except Exception as e:
                 self.log.error(f"[{uid}]记录token使用失败: {e}")
@@ -871,7 +878,8 @@ class GroupChat(ChatBasics):
                     prompt_tokens=response.metadata.get("prompt_tokens", 0),
                     completion_tokens=response.metadata.get("completion_tokens", 0),
                     total_tokens=total_tokens,
-                    model_name=response.model
+                    model_name=response.model,
+                    cached_tokens=self._cache_hit_tokens(response)
                 )
             except Exception as e:
                 self.log.error(f"[{uid}]记录token使用失败: {e}")
@@ -1466,7 +1474,8 @@ class PrivateChat(ChatBasics):
                     prompt_tokens=response.metadata.get("prompt_tokens", 0),
                     completion_tokens=response.metadata.get("completion_tokens", 0),
                     total_tokens=total_tokens,
-                    model_name=response.model
+                    model_name=response.model,
+                    cached_tokens=self._cache_hit_tokens(response)
                 )
             except Exception as e:
                 self.log.error(f"[{uid}]记录token使用失败: {e}")

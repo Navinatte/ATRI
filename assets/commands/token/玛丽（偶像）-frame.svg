@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <!-- Soft 4-point star sparkle & Trinity-inspired elongated cross sparkle -->
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+    <path id="cross-spark" d="M0 -30C2.6 -9 5 -4 18 0C5 4 2.6 9 0 30C-2.6 9 -5 4 -18 0C-5 -4 -2.6 -9 0 -30Z"/>
+
+    <!-- Warm stage spotlight beam gradients (replacing plain grids with cathedral stage light) -->
+    <linearGradient id="spot-beam" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".72"/>
+      <stop offset="65%" stop-color="#fff8f5" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#fff8f5" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Antique cathedral ogee lace & quatrefoil stained-glass damask pattern in Mari's peach-apricot palette -->
+    <pattern id="cathedral-lace" width="144" height="192" patternUnits="userSpaceOnUse" patternTransform="translate(1150 40) rotate(-8)">
+      <rect width="144" height="192" fill="#fde6da"/>
+      <!-- Delicate gothic ogee arches repeating smoothly across tile edges -->
+      <g fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".82">
+        <path d="M0 96C36 96 36 0 72 0C108 0 108 96 144 96C108 96 108 192 72 192C36 192 36 96 0 96Z"/>
+      </g>
+      <g fill="none" stroke="#f0c8b6" stroke-width="1.35" opacity=".82">
+        <path d="M0 96C30 96 42 10 72 10C102 10 114 96 144 96C114 96 102 182 72 182C42 182 30 96 0 96Z"/>
+      </g>
+      <!-- Subtle stained-glass quatrefoil rosette centered inside each arch -->
+      <g transform="translate(72 96)" fill="#fff6f1" stroke="#f0c8b6" stroke-width="1.2" opacity=".78">
+        <path d="M0 -22C7 -12 12 -7 22 0C12 7 7 12 0 22C-7 12 -12 7 -22 0C-12 -7 -7 -12 0 -22Z"/>
+        <circle r="4.5" fill="#ffffff" stroke="none"/>
+      </g>
+      <!-- Corner quatrefoil rosette for half-drop symmetry -->
+      <g fill="#fff6f1" opacity=".72">
+        <path d="M0 -14C4.5 -8 8 -4.5 14 0C8 4.5 4.5 8 0 14C-4.5 8 -8 4.5 -14 0C-8 -4.5 -4.5 -8 0 -14Z"/>
+        <path d="M144 -14C148.5 -8 152 -4.5 158 0C152 4.5 148.5 8 144 14C139.5 8 136 4.5 130 0C136 -4.5 139.5 -8 144 -14Z"/>
+        <path d="M0 178C4.5 184 8 187.5 14 192C8 196.5 4.5 200 0 206C-4.5 200 -8 196.5 -14 192C-8 187.5 -4.5 184 0 178Z"/>
+        <path d="M144 178C148.5 184 152 187.5 158 192C152 196.5 148.5 200 144 206C139.5 200 136 196.5 130 192C136 187.5 139.5 184 144 178Z"/>
+      </g>
+      <!-- Tiny antique pearl dots along arch waists -->
+      <circle cx="72" cy="0" r="3" fill="#ffffff" opacity=".85"/>
+      <circle cx="72" cy="192" r="3" fill="#ffffff" opacity=".85"/>
+      <circle cx="0" cy="96" r="3" fill="#ffffff" opacity=".85"/>
+      <circle cx="144" cy="96" r="3" fill="#ffffff" opacity=".85"/>
+    </pattern>
+
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+
+    <!-- Pure-vector chibi golden rose + twin emerald leaves (echoing Mari's hat rose & brooch) -->
+    <g id="rose-shape">
+      <!-- Left & right leaves -->
+      <path d="M-18 12C-38 8 -47 20 -40 33C-30 39 -15 32 -10 20Z"/>
+      <path d="M16 14C34 10 46 21 39 33C30 39 16 32 10 20Z"/>
+      <!-- Soft scalloped rose outer petals -->
+      <path d="M0 -34C15 -36 28 -25 27 -13C37 -7 37 11 26 19C20 31 6 35 -3 31C-15 35 -29 27 -30 15C-38 6 -35 -12 -24 -18C-24 -30 -12 -36 0 -34Z"/>
+    </g>
+
+    <g id="gold-rose" stroke-linecap="round" stroke-linejoin="round">
+      <!-- White sticker outline -->
+      <use href="#rose-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Antique emerald leaves -->
+      <g>
+        <path d="M-18 12C-38 8 -47 20 -40 33C-30 39 -15 32 -10 20Z" fill="#82c9a6" stroke="#6d5347" stroke-width="2.3"/>
+        <path d="M-17 19C-25 23 -32 27 -37 30" fill="none" stroke="#d8f5e5" stroke-width="2"/>
+        <path d="M16 14C34 10 46 21 39 33C30 39 16 32 10 20Z" fill="#78bf9c" stroke="#6d5347" stroke-width="2.3"/>
+        <path d="M15 20C23 24 30 27 36 30" fill="none" stroke="#d8f5e5" stroke-width="2"/>
+      </g>
+
+      <!-- Outer rose petals -->
+      <path d="M0 -34C15 -36 28 -25 27 -13C37 -7 37 11 26 19C20 31 6 35 -3 31C-15 35 -29 27 -30 15C-38 6 -35 -12 -24 -18C-24 -30 -12 -36 0 -34Z" fill="#fbd275"/>
+      <!-- Warm honey cel-shading around lower & outer petals -->
+      <path d="M-29 14C-24 27 -12 33 -2 30C9 34 22 29 27 18C35 10 35 -4 28 -11C26 5 15 17 0 20C-14 23 -24 19 -29 14Z" fill="#ebb04a" opacity=".76"/>
+      <!-- Creamy golden inner petal glow -->
+      <circle cx="-2" cy="-4" r="21" fill="#ffe49e" opacity=".88"/>
+      <!-- Delicate warm-brown outer stroke -->
+      <path d="M0 -34C15 -36 28 -25 27 -13C37 -7 37 11 26 19C20 31 6 35 -3 31C-15 35 -29 27 -30 15C-38 6 -35 -12 -24 -18C-24 -30 -12 -36 0 -34Z" fill="none" stroke="#785746" stroke-width="2.4"/>
+
+      <!-- Layered rose swirl petals inside -->
+      <g fill="none" stroke="#8e6448" stroke-width="2.1">
+        <path d="M-22 -14C-14 -24 4 -26 16 -18C26 -10 26 8 15 17"/>
+        <path d="M22 -4C23 11 10 24 -7 22C-22 20 -29 5 -22 -10"/>
+        <path d="M-13 -4C-14 -14 -4 -20 6 -16C15 -12 16 1 8 8C0 15 -13 11 -13 -1"/>
+        <path d="M-6 -6C-3 -12 5 -11 7 -5C9 1 2 6 -4 3C-8 0 -7 -5 -2 -6C2 -7 4 -3 1 -1"/>
+      </g>
+      <!-- Soft sunlit highlights on top petals -->
+      <path d="M-14 -24C-7 -28 2 -28 8 -25" fill="none" stroke="#fff9e3" stroke-width="3.2" opacity=".92"/>
+      <path d="M-19 -6C-21 0 -20 6 -17 10" fill="none" stroke="#fff9e3" stroke-width="2.6" opacity=".82"/>
+    </g>
+
+    <!-- Pure-vector Trinity antique golden cross star (echoing Mari's halo & Sisterhood) -->
+    <g id="trinity-cross-shape">
+      <circle cx="0" cy="0" r="24"/>
+      <path d="M0 -44C4 -28 8 -14 10 -10C14 -8 24 -4 36 0C24 4 14 8 10 10C8 14 4 28 0 44C-4 28 -8 14 -10 10C-14 8 -24 4 -36 0C-24 -4 -14 -8 -10 -10C-8 -14 -4 -28 0 -44Z"/>
+    </g>
+
+    <g id="trinity-cross" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#trinity-cross-shape" fill="#ffffff" stroke="#ffffff" stroke-width="13.5"/>
+
+      <!-- Delicate antique halo ring behind the cross -->
+      <circle cx="0" cy="0" r="23.5" fill="none" stroke="#f7cf78" stroke-width="5.2"/>
+      <circle cx="0" cy="0" r="26" fill="none" stroke="#785746" stroke-width="2.1"/>
+      <circle cx="0" cy="0" r="21" fill="none" stroke="#785746" stroke-width="1.9"/>
+
+      <!-- Antique four-pointed cathedral cross star -->
+      <path d="M0 -44C4 -28 8 -14 10 -10C14 -8 24 -4 36 0C24 4 14 8 10 10C8 14 4 28 0 44C-4 28 -8 14 -10 10C-14 8 -24 4 -36 0C-24 -4 -14 -8 -10 -10C-8 -14 -4 -28 0 -44Z" fill="#fce094"/>
+      <!-- Warm honey cel-shading on right & bottom facets -->
+      <path d="M0 0L10 -10C14 -8 24 -4 36 0C24 4 14 8 10 10C8 14 4 28 0 44Z" fill="#eab048" opacity=".76"/>
+      <path d="M0 0L0 44C-4 28 -8 14 -10 10Z" fill="#f3c563" opacity=".72"/>
+      <!-- Crisp bright cream-gold top-left facet -->
+      <path d="M0 -40C-3 -26 -6 -15 -9 -10L0 0Z" fill="#fff6d6" opacity=".88"/>
+      <path d="M-32 0C-21 -3 -13 -6 -9 -9L0 0Z" fill="#fff6d6" opacity=".8"/>
+      <!-- Outer delicate warm-brown outline -->
+      <path d="M0 -44C4 -28 8 -14 10 -10C14 -8 24 -4 36 0C24 4 14 8 10 10C8 14 4 28 0 44C-4 28 -8 14 -10 10C-14 8 -24 4 -36 0C-24 -4 -14 -8 -10 -10C-8 -14 -4 -28 0 -44Z" fill="none" stroke="#785746" stroke-width="2.3"/>
+      <!-- Inner carved filigree center lines -->
+      <path d="M0 -30V30M-23 0H23" stroke="#b57d34" stroke-width="1.5" opacity=".55"/>
+
+      <!-- Center sapphire-sky diamond gem echoing Mari's eyes -->
+      <path d="M0 -11L9 0L0 11L-9 0Z" fill="#7bc8ee" stroke="#785746" stroke-width="2"/>
+      <path d="M0 -10L-8 0L0 2Z" fill="#d4f2ff" opacity=".9"/>
+      <path d="M0 10L8 0L0 0Z" fill="#4696c6" opacity=".72"/>
+      <circle cx="-2.5" cy="-3" r="1.5" fill="#ffffff"/>
+    </g>
+
+    <!-- Pure-vector chibi crossed idol glowsticks (sky-blue & apricot-peach) -->
+    <g id="glowsticks-shape">
+      <g transform="translate(-3 2) rotate(-30)">
+        <rect x="-9" y="-44" width="18" height="58" rx="9"/>
+        <rect x="-7.5" y="12" width="15" height="28" rx="5.5"/>
+      </g>
+      <g transform="translate(3 2) rotate(30)">
+        <rect x="-9" y="-44" width="18" height="58" rx="9"/>
+        <rect x="-7.5" y="12" width="15" height="28" rx="5.5"/>
+      </g>
+    </g>
+
+    <g id="glowsticks" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#glowsticks-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Back glowstick (sky-blue, tilted left) -->
+      <g transform="translate(-3 2) rotate(-30)">
+        <!-- Handle -->
+        <rect x="-7" y="13" width="14" height="26" rx="5" fill="#f7f3f5" stroke="#785746" stroke-width="2.2"/>
+        <path d="M1 14H6V37H1Z" fill="#dfd5dc" opacity=".7"/>
+        <rect x="-7" y="13" width="14" height="26" rx="5" fill="none" stroke="#785746" stroke-width="2.2"/>
+        <!-- Power button dot -->
+        <circle cx="0" cy="24" r="2.2" fill="#7ec9ee"/>
+        <!-- Glowing light tube -->
+        <rect x="-9" y="-44" width="18" height="57" rx="9" fill="#82cef2"/>
+        <!-- Right cel-shade inside tube -->
+        <path d="M2 -43C6 -42 9 -38 9 -34V4C9 9 5 13 0 13H2C6 13 9 9 9 4V-34C9 -39 6 -42 2 -43Z" fill="#4c9fd0" opacity=".65"/>
+        <rect x="2" y="-42" width="6" height="53" rx="3" fill="#52a4d4" opacity=".45"/>
+        <!-- Luminous white inner glow core -->
+        <rect x="-4.5" y="-37" width="5.5" height="42" rx="2.8" fill="#ebfaff" opacity=".92"/>
+        <circle cx="-1.8" cy="-39" r="1.5" fill="#ffffff"/>
+        <!-- Tube outline -->
+        <rect x="-9" y="-44" width="18" height="57" rx="9" fill="none" stroke="#785746" stroke-width="2.3"/>
+        <!-- Antique gold collar ring -->
+        <rect x="-9.5" y="9" width="19" height="7" rx="3" fill="#fbd47c" stroke="#785746" stroke-width="2.1"/>
+      </g>
+
+      <!-- Front glowstick (Mari's peach-coral glow, tilted right) -->
+      <g transform="translate(3 2) rotate(30)">
+        <!-- Handle -->
+        <rect x="-7" y="13" width="14" height="26" rx="5" fill="#f7f3f5"/>
+        <path d="M1 14H6V37H1Z" fill="#dfd5dc" opacity=".7"/>
+        <rect x="-7" y="13" width="14" height="26" rx="5" fill="none" stroke="#785746" stroke-width="2.2"/>
+        <!-- Power button dot -->
+        <circle cx="0" cy="24" r="2.2" fill="#f29572"/>
+        <!-- Glowing light tube -->
+        <rect x="-9" y="-44" width="18" height="57" rx="9" fill="#ffb894"/>
+        <!-- Right cel-shade inside tube -->
+        <rect x="2" y="-42" width="6" height="53" rx="3" fill="#e57d5a" opacity=".48"/>
+        <!-- Luminous cream-white inner glow core -->
+        <rect x="-4.5" y="-37" width="5.5" height="42" rx="2.8" fill="#fff4ee" opacity=".92"/>
+        <circle cx="-1.8" cy="-39" r="1.5" fill="#ffffff"/>
+        <!-- Tube outline -->
+        <rect x="-9" y="-44" width="18" height="57" rx="9" fill="none" stroke="#785746" stroke-width="2.3"/>
+        <!-- Antique gold collar ring -->
+        <rect x="-9.5" y="9" width="19" height="7" rx="3" fill="#fbd47c" stroke="#785746" stroke-width="2.1"/>
+      </g>
+
+      <!-- Tiny cheerful light-up sparkle above crossed tips -->
+      <use href="#spark" transform="translate(0 -38) scale(.38)" fill="#ffe082" stroke="#ffffff" stroke-width="4"/>
+    </g>
+
+    <!-- Tiny floating solo eighth note accent -->
+    <path id="mini-note" d="M0 -14L10 -17V4C10 8 6 11 2 9.5C-1.5 8 -1.5 4 1.5 2C3.5 0.8 5.5 1 7 1.8V-10L0 -8V7C0 11 -4 14 -8 12.5C-11.5 11 -11.5 7 -8.5 5C-6.5 3.8 -4.5 4 -3 4.8Z"/>
+  </defs>
+
+  <!-- Soft peach-milk main background tuned to Mari's #fbbe9f apricot-peach hair -->
+  <rect width="1920" height="1080" fill="#fff9f6"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#fdebe2"/>
+  <use href="#panel" fill="url(#cathedral-lace)" stroke="#fff1ea" stroke-width="20"/>
+
+  <!-- Soft cathedral stage spotlight beams & delicate curved musical staff -->
+  <g clip-path="url(#sky)">
+    <!-- Diagonal stage light beams -->
+    <polygon points="1170,-10 1365,-10 1190,620 960,620" fill="url(#spot-beam)" opacity=".65"/>
+    <polygon points="1505,-10 1740,-10 1560,620 1315,620" fill="url(#spot-beam)" opacity=".75"/>
+    <polygon points="1785,-10 1940,-10 1940,580 1650,580" fill="url(#spot-beam)" opacity=".5"/>
+
+    <!-- Delicate 5-line curved musical staff sweeping gently behind the stage -->
+    <g fill="none" stroke="#e4b39f" stroke-width="1.4" opacity=".46" stroke-linecap="round">
+      <path d="M980 105Q1185 42 1385 96T1945 78"/>
+      <path d="M980 115Q1185 52 1385 106T1945 88"/>
+      <path d="M980 125Q1185 62 1385 116T1945 98"/>
+      <path d="M980 135Q1185 72 1385 126T1945 108"/>
+      <path d="M980 145Q1185 82 1385 136T1945 118"/>
+    </g>
+    <g fill="none" stroke="#ffffff" stroke-width="2.8" stroke-dasharray="6 12" opacity=".78" stroke-linecap="round">
+      <path d="M1035 332Q1155 292 1260 326"/>
+      <path d="M1728 260Q1832 222 1948 258"/>
+    </g>
+  </g>
+
+  <!-- Left & right Antique Seraphim decorations around Mari -->
+  <!-- Sky-blue & Trinity golden cross sparkles -->
+  <g fill="#7bc8ee" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1176 92) rotate(-8) scale(1.06)"/>
+    <use href="#spark" transform="translate(1866 246) rotate(8) scale(.94)"/>
+  </g>
+  <g fill="#f8cb63" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#cross-spark" transform="translate(1126 322) rotate(5) scale(1.02)"/>
+    <use href="#cross-spark" transform="translate(1866 462) scale(.95)"/>
+  </g>
+
+  <!-- Subtle floating mini musical notes -->
+  <g fill="#eb8f6d" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">
+    <use href="#mini-note" transform="translate(1224 132) rotate(-14) scale(1.05)"/>
+    <use href="#mini-note" transform="translate(1762 286) rotate(12) scale(.95)"/>
+  </g>
+
+  <!-- White stage sparkles & gold dust dots -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(1212 72) scale(.54)"/>
+    <use href="#spark" transform="translate(1884 206) scale(.46)"/>
+    <use href="#spark" transform="translate(1762 82) scale(.56)"/>
+    <circle cx="1096" cy="166" r="6"/><circle cx="1222" cy="288" r="6"/>
+    <circle cx="1878" cy="400" r="5.5"/><circle cx="1156" cy="462" r="5.5"/>
+  </g>
+
+  <!-- Left centerpiece (above Mari's presenting hand): antique golden rose -->
+  <use href="#gold-rose" transform="translate(1154 222) rotate(-12) scale(1.04)"/>
+
+  <!-- Right top centerpiece: Trinity antique golden cross star -->
+  <use href="#trinity-cross" transform="translate(1826 146) rotate(8) scale(1.02)"/>
+
+  <!-- Right mid centerpiece: crossed idol glowsticks -->
+  <use href="#glowsticks" transform="translate(1826 344) rotate(6) scale(1.02)"/>
+
+  <!-- White rounded data panel (illustration and text are composited at runtime) -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#efd4c8"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="#ffffff"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#fef3ed"/>
+
+  <!-- Dividers and user icon -->
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#f2ded4"/>
+    <g transform="translate(586 82)" stroke="#a8949b" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+
+  <!-- Metric icons in Mari's apricot-peach coral -->
+  <g stroke="#e27d5f" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#ffe2d4"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

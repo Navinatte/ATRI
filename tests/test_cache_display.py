@@ -11,7 +11,7 @@ from atribot.core.logger import Logger
 from atribot.core.type.context_types import Context
 from atribot.LLMchat.chat import ChatBasics
 from atribot.LLMchat.history_compaction import compact_history
-from atribot.LLMchat.model_api.cache_probe import CacheStep, cache_brief, observe_post, trace_call
+from atribot.LLMchat.model_api.cache_probe import CacheStep, cache_brief, observe_post, trace_call, usage_cache_counts
 from tools.cache_report import parse_http, records
 
 
@@ -103,3 +103,158 @@ async def test_real_handlers_keep_raw_events_out_of_terminal(tmp_path, monkeypat
     assert rows[uid, 2]["cached"] is None and rows[uid, 2]["read"] == 0
     assert rows[uid, 3]["read"] is None
     assert rows[uid, 4]["error"] == "TimeoutError"
+
+
+def test_usage_cache_counts_supports_standard_deepseek_and_billing_shapes():
+    assert usage_cache_counts({"prompt_tokens": 2000, "prompt_tokens_details": {"cached_tokens": 1500}}) == (
+        1500, 2000, "usage",
+    )
+    assert usage_cache_counts({
+        "prompt_tokens": 358,
+        "prompt_tokens_details": {"cached_tokens": 320},
+        "prompt_cache_hit_tokens": 320,
+    }) == (320, 358, "usage")
+    assert usage_cache_counts({
+        "prompt_tokens": 100,
+        "prompt_cache_hit_tokens": 80,
+    }) == (80, 100, "usage")
+    assert usage_cache_counts({
+        "prompt_tokens": 100,
+        "opencode": {"tokens": {"input": 100, "cache_read": 700, "cache_write_5m": 150, "cache_write_1h": 50}},
+    }) == (700, 1000, "billing")
+    assert usage_cache_counts({"prompt_tokens": 100}) == (None, 100, None)
+    assert usage_cache_counts({}) == (None, None, None)
+    assert usage_cache_counts(None) == (None, None, None)
+
+
+def test_chat_cache_hit_tokens_only_uses_same_unit_usage():
+    response = SimpleNamespace(metadata={"prompt_tokens": 2000, "prompt_tokens_details": {"cached_tokens": 1500}})
+    assert ChatBasics._cache_hit_tokens(response) == 1500
+    response = SimpleNamespace(metadata={"prompt_tokens": 100, "opencode": {"tokens": {"input": 100, "cache_read": 700}}})
+    assert ChatBasics._cache_hit_tokens(response) is None
+    assert ChatBasics._cache_hit_tokens(SimpleNamespace(metadata={})) is None
+    assert ChatBasics._cache_hit_tokens(SimpleNamespace()) is None
+
+
+@pytest.fixture
+def token_command(monkeypatch):
+    import runpy
+    from unittest.mock import Mock
+
+    from atribot.commands.bromidic.token_report import render_report
+    from atribot.core.command.command_parsing import CommandSystem
+    from atribot.core.platform.onebot.message_event import OneBotMessageEvent
+    from atribot.core.platform.onebot.send import OneBotSendClient
+    from atribot.core.service_container import container
+
+    # 保留命令解析、角色选择、统计汇总以及真实 OneBot 消息序列化，隔离数据库和网络。
+    monkeypatch.setattr(container, "get_by_type", Mock())
+    command = CommandSystem()
+    tokens = AsyncMock()
+    usage = {"prompt_tokens": 100000, "completion_tokens": 2500, "cached_tokens": 80000, "cache_prompt_tokens": 100000}
+    tokens.get_period_token_statistics.return_value = dict(usage, total_tokens=102500)
+    tokens.get_model_token_breakdown.return_value = [dict(usage, model="m1", model_total=102500)]
+    chat = AsyncMock()
+    chat.get_private_context.return_value = SimpleNamespace(play_roles="洛可可")
+    config = Mock()
+    config.model.connect.user_global_context = True
+    services = {
+        "CommandSystem": command, "TokenManager": tokens, "ChatManager": chat, "config": config,
+    }
+    monkeypatch.setattr(container, "get", services.__getitem__)
+    render = Mock(wraps=render_report)
+    monkeypatch.setattr("atribot.commands.bromidic.token_report.render_report", render)
+    runpy.run_module("atribot.commands.bromidic.token_command")
+
+    client = object.__new__(OneBotSendClient)
+    client._send_impl = AsyncMock(return_value={"status": "ok"})
+    event = OneBotMessageEvent(
+        SimpleNamespace(time=0, user_id=42, group_id=100, pure_text="/token"), send_client=client,
+    )
+    return SimpleNamespace(
+        dispatch=command.dispatch_command, event=event, send=client._send_impl,
+        tokens=tokens, chat=chat, config=config, render=render,
+    )
+
+
+@pytest.mark.parametrize(("text", "group", "user"), [
+    ("/token", None, 42), ("/tokens --user 73", None, 73), ("/token -g 82", 82, None),
+])
+async def test_token_command_reports_cache_hit(token_command, text, group, user):
+    from base64 import b64decode
+    from io import BytesIO
+
+    from PIL import Image
+
+    cmd = token_command
+    cmd.event.event.pure_text = text
+    cmd.event.set_extra("group_context", SimpleNamespace(play_roles="ATRI"))
+    await cmd.dispatch(cmd.event)
+
+    cmd.chat.get_private_context.assert_awaited_once_with(42)
+    cmd.tokens.get_period_token_statistics.assert_awaited_once_with(user_id=user, group_id=group, days=30)
+    cmd.tokens.get_model_token_breakdown.assert_awaited_once_with(user_id=user, group_id=group, days=7)
+    _, kind, target, report = cmd.render.call_args.args
+    assert (kind, target) == (("群", group) if group else ("用户", user))
+    for stats in (report.period, report.models[0]):
+        assert (stats.cached, stats.hit_rate, stats.uncached, stats.output) == (80000, 80, 20000, 2500)
+    cmd.send.assert_awaited_once()
+    action, payload = cmd.send.await_args.args
+    assert action == "send_group_msg" and payload["group_id"] == 100
+    segment, = payload["message"]
+    assert segment["type"] == "image"
+    url = segment["data"]["file"]
+    assert url.startswith("base64://")
+    with Image.open(BytesIO(b64decode(url.removeprefix("base64://"), validate=True))) as card:
+        assert card.format == "PNG" and card.size == (1920, 1080)
+        card.verify()
+
+
+async def test_token_command_follows_role_changes_with_default_fallback(token_command):
+    cmd = token_command
+    cmd.config.model.connect.user_global_context = False
+    context = SimpleNamespace(play_roles="未制作的人设")
+    cmd.event.set_extra("group_context", context)
+    await cmd.dispatch(cmd.event)
+    assert cmd.render.call_args.args[0].portrait == "猫娘ATRI.png"
+    fallback_segment, = cmd.send.await_args.args[1]["message"]
+    assert fallback_segment["type"] == "image"
+
+    images = [fallback_segment["data"]["file"]]
+    for role, portrait in (("洛可可", "洛可可.png"), ("Molili", "Molili.png")):
+        context.play_roles = role
+        await cmd.dispatch(cmd.event)
+        assert cmd.render.call_args.args[0].portrait == portrait
+        segment, = cmd.send.await_args.args[1]["message"]
+        assert segment["type"] == "image"
+        images.append(segment["data"]["file"])
+    assert len(set(images)) == 3
+    cmd.chat.get_private_context.assert_not_awaited()
+    cmd.chat.get_group_context.assert_not_awaited()
+    assert cmd.render.call_count == 3
+
+
+async def test_token_command_preserves_unknown_cache_in_private_message(token_command):
+    cmd = token_command
+    cmd.config.model.connect.user_global_context = False
+    cmd.event.group_id = None
+    cmd.tokens.get_period_token_statistics.return_value = {"prompt_tokens": 100}
+    cmd.tokens.get_model_token_breakdown.return_value[0]["cached_tokens"] = 0
+    await cmd.dispatch(cmd.event)
+    report = cmd.render.call_args.args[-1]
+    assert report.period.cached is None and report.period.uncached is None
+    assert report.models[0].hit_rate == 0 and report.models[0].uncached == 100000
+    cmd.send.assert_awaited_once()
+    action, payload = cmd.send.await_args.args
+    assert action == "send_private_msg" and payload["user_id"] == 42
+    segment, = payload["message"]
+    assert segment["type"] == "image" and segment["data"]["file"].startswith("base64://")
+
+
+async def test_token_command_reports_failed_send(token_command):
+    cmd = token_command
+    cmd.send.return_value = {"status": "failed"}
+    await cmd.dispatch(cmd.event)
+    assert cmd.send.await_count == 2
+    error, = cmd.send.await_args.args[1]["message"]
+    assert error["type"] == "text" and "发送失败" in error["data"]["text"]

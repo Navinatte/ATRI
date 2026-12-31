@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+
+    <!-- Tiny pink X hairpin motif echoing Neuro's signature hair clip -->
+    <g id="x-pin" stroke-linecap="round">
+      <path d="M-8 -8L8 8M8 -8L-8 8" stroke="#ffffff" stroke-width="8"/>
+      <path d="M-8 -8L8 8M8 -8L-8 8" stroke="#f29db5" stroke-width="4.2"/>
+    </g>
+
+    <!-- Soft pastel mint stream-grid pattern with subtle digital "+" crosshairs -->
+    <pattern id="neuro-grid" width="136" height="136" patternUnits="userSpaceOnUse" patternTransform="translate(1185 126) rotate(-12)">
+      <rect width="136" height="136" fill="#dff4ec"/>
+      <!-- Soft knit/pixel pastel bands -->
+      <rect x="0" y="0" width="136" height="68" fill="#d4efe5" opacity=".42"/>
+      <rect x="0" y="0" width="68" height="136" fill="#d4efe5" opacity=".42"/>
+      <!-- Crisp light cream-mint gridlines -->
+      <g fill="none" stroke="#ffffff" stroke-width="1.8" opacity=".82">
+        <path d="M0 68H136M68 0V136"/>
+      </g>
+      <g fill="none" stroke="#bce3d6" stroke-width="1.2" opacity=".78">
+        <path d="M0 34H136M0 102H136M34 0V136M102 0V136"/>
+      </g>
+      <!-- Tiny UI crosshair '+' marks at major intersections -->
+      <path d="M62 68H74M68 62V74" stroke="#78c9b8" stroke-width="2" stroke-linecap="round" opacity=".68"/>
+      <circle cx="0" cy="0" r="2.6" fill="#ffffff" opacity=".88"/>
+      <circle cx="136" cy="0" r="2.6" fill="#ffffff" opacity=".88"/>
+      <circle cx="0" cy="136" r="2.6" fill="#ffffff" opacity=".88"/>
+      <circle cx="136" cy="136" r="2.6" fill="#ffffff" opacity=".88"/>
+    </pattern>
+
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+
+    <!-- Pure-vector chibi Vedal turtle (soft cel-shaded style matching Neuro's cardigan pin) -->
+    <g id="turtle-shape">
+      <!-- Tiny tail -->
+      <path d="M37 14C46 11 49 17 42 22C38 24 34 21 33 17Z"/>
+      <!-- Stubby legs -->
+      <path d="M-24 20C-27 33 -17 37 -11 30L-8 21Z"/>
+      <path d="M10 21C10 34 21 36 25 28L26 19Z"/>
+      <!-- Round head peeking out left -->
+      <path d="M-32 4C-47 3 -55 -6 -53 -17C-50 -28 -36 -31 -27 -22C-22 -17 -20 -8 -23 2Z"/>
+      <!-- Plump domed turtle shell + rim -->
+      <path d="M-35 16C-37 -11 -18 -29 5 -29C27 -29 44 -10 42 15C44 21 38 25 29 25H-26C-35 25 -40 21 -35 16Z"/>
+    </g>
+
+    <g id="turtle" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#turtle-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Tiny tail -->
+      <path d="M37 14C46 11 49 17 42 22C38 24 34 21 33 17Z" fill="#a8df95" stroke="#66534b" stroke-width="2.4"/>
+
+      <!-- Stubby legs -->
+      <path d="M-24 20C-27 33 -17 37 -11 30L-8 21Z" fill="#a8df95" stroke="#66534b" stroke-width="2.4"/>
+      <path d="M10 21C10 34 21 36 25 28L26 19Z" fill="#a8df95" stroke="#66534b" stroke-width="2.4"/>
+
+      <!-- Turtle head with deadpan cute expression -->
+      <path d="M-32 5C-47 4 -55 -6 -53 -17C-50 -28 -36 -31 -27 -22C-22 -17 -19 -6 -22 4Z" fill="#b3e79f"/>
+      <!-- Soft chin shading -->
+      <path d="M-49 -6C-45 2 -36 4 -24 3L-26 -5C-35 -2 -43 -3 -49 -6Z" fill="#92d180" opacity=".7"/>
+      <path d="M-32 5C-47 4 -55 -6 -53 -17C-50 -28 -36 -31 -27 -22C-22 -17 -19 -6 -22 4Z" fill="none" stroke="#66534b" stroke-width="2.4"/>
+      <!-- Slightly unbothered cute Vedal eyes & tiny flat smile -->
+      <circle cx="-41" cy="-14" r="3.4" fill="#523e39"/>
+      <circle cx="-42.2" cy="-15.3" r="1.15" fill="#ffffff"/>
+      <path d="M-45.5 -17.5L-36.5 -16.8" stroke="#66534b" stroke-width="2.1"/>
+      <ellipse cx="-34" cy="-9" rx="4.2" ry="2.5" fill="#ffb8c2" opacity=".75"/>
+      <path d="M-47 -5.5Q-43 -3.5 -39 -5.5" fill="none" stroke="#66534b" stroke-width="2"/>
+
+      <!-- Plump turtle shell -->
+      <path d="M-33 16C-35 -10 -17 -28 5 -28C26 -28 42 -10 40 16Z" fill="#77c67d"/>
+      <!-- Lower shell cel-shading -->
+      <path d="M-32 15C-18 11 -2 10 14 11C25 11 33 12 40 15L39 19H-32Z" fill="#59ad65" opacity=".72"/>
+      <!-- Soft shell hexagon plates -->
+      <path d="M-11 -10L4 -18L19 -10L16 6H-8Z" fill="#8fd693" stroke="#539e5d" stroke-width="2"/>
+      <path d="M4 -18V-27M-11 -10L-26 -14M19 -10L34 -13M-8 6L-20 15M16 6L28 15" fill="none" stroke="#539e5d" stroke-width="2" opacity=".88"/>
+      <!-- Soft specular highlight on shell dome -->
+      <ellipse cx="-5" cy="-17" rx="10" ry="4.2" transform="rotate(-14 -5 -17)" fill="#d6f5d4" opacity=".85"/>
+      <!-- Shell dome outline -->
+      <path d="M-33 16C-35 -10 -17 -28 5 -28C26 -28 42 -10 40 16Z" fill="none" stroke="#66534b" stroke-width="2.5"/>
+      <!-- Cream-yellow rounded shell rim / belly -->
+      <path d="M-36 17C-36 13 -31 12 -24 12H31C38 12 43 13 43 17C43 22 37 25 29 25H-26C-34 25 -36 22 -36 17Z" fill="#fdf0c8" stroke="#66534b" stroke-width="2.4"/>
+      <path d="M-26 21H29" stroke="#e9cf96" stroke-width="2.2" opacity=".8"/>
+    </g>
+
+    <!-- Pure-vector chibi Swarm bee (pastel honey-yellow & warm brown) -->
+    <g id="bee-shape">
+      <!-- Translucent wings -->
+      <ellipse cx="-6" cy="-28" rx="13" ry="18" transform="rotate(-24 -6 -28)"/>
+      <ellipse cx="11" cy="-27" rx="12" ry="17" transform="rotate(20 11 -27)"/>
+      <!-- Antennae -->
+      <path d="M-21 -14C-27 -24 -34 -27 -37 -24"/>
+      <path d="M-11 -18C-15 -27 -20 -31 -24 -29"/>
+      <circle cx="-37" cy="-24" r="3.8"/>
+      <circle cx="-24" cy="-29" r="3.8"/>
+      <!-- Tiny stinger -->
+      <path d="M32 3L41 5L31 10Z"/>
+      <!-- Plump oval bee body -->
+      <ellipse cx="0" cy="4" rx="34" ry="25"/>
+    </g>
+
+    <g id="bee" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#bee-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Tiny stinger -->
+      <path d="M31 2L40 5L31 10Z" fill="#705248" stroke="#6b4d44" stroke-width="2.2"/>
+
+      <!-- Cute antennae -->
+      <g fill="none" stroke="#6b4d44" stroke-width="2.4">
+        <path d="M-21 -14C-27 -24 -34 -27 -37 -24"/>
+        <path d="M-11 -18C-15 -27 -20 -31 -24 -29"/>
+      </g>
+      <circle cx="-37" cy="-24" r="3.4" fill="#6b4d44"/>
+      <circle cx="-24" cy="-29" r="3.4" fill="#6b4d44"/>
+
+      <!-- Back wing -->
+      <ellipse cx="11" cy="-26" rx="11.5" ry="16.5" transform="rotate(20 11 -26)" fill="#e7f8ff" stroke="#7eaec4" stroke-width="2.2"/>
+      <!-- Front wing -->
+      <ellipse cx="-6" cy="-27" rx="12.5" ry="17.5" transform="rotate(-24 -6 -27)" fill="#f2fbff" stroke="#7eaec4" stroke-width="2.2"/>
+      <path d="M-10 -34C-12 -28 -11 -22 -8 -18" fill="none" stroke="#ffffff" stroke-width="3" opacity=".9"/>
+
+      <!-- Plump honey-yellow body (clipped stripes inside body ellipse) -->
+      <clipPath id="bee-body-clip"><ellipse cx="0" cy="4" rx="33" ry="24"/></clipPath>
+      <g clip-path="url(#bee-body-clip)">
+        <ellipse cx="0" cy="4" rx="34" ry="25" fill="#ffe184"/>
+        <!-- Soft lower shading -->
+        <path d="M-35 15C-18 23 18 23 35 15V32H-35Z" fill="#f5c65c" opacity=".68"/>
+        <!-- Two cute warm-brown honey stripes -->
+        <path d="M2 -23C8 -6 8 15 2 30H13C19 15 19 -6 13 -23Z" fill="#7c5b50"/>
+        <path d="M21 -22C26 -5 26 14 21 29H31C35 14 35 -5 31 -22Z" fill="#7c5b50"/>
+        <!-- Top specular shine -->
+        <ellipse cx="-10" cy="-11" rx="9" ry="3.8" transform="rotate(-12 -10 -11)" fill="#fff5cc" opacity=".88"/>
+      </g>
+      <ellipse cx="0" cy="4" rx="33.5" ry="24.5" fill="none" stroke="#6b4d44" stroke-width="2.4"/>
+
+      <!-- Cute face on the left front of the bee -->
+      <circle cx="-21" cy="2" r="3.4" fill="#523934"/>
+      <circle cx="-22.1" cy="0.8" r="1.15" fill="#ffffff"/>
+      <circle cx="-6.5" cy="2" r="3.4" fill="#523934"/>
+      <circle cx="-7.6" cy="0.8" r="1.15" fill="#ffffff"/>
+      <ellipse cx="-24.5" cy="8.5" rx="3.8" ry="2.2" fill="#ffaebb" opacity=".82"/>
+      <ellipse cx="-3.5" cy="8.5" rx="3.8" ry="2.2" fill="#ffaebb" opacity=".82"/>
+      <path d="M-16.5 7.5Q-13.8 11 -11 7.5" fill="none" stroke="#6b4d44" stroke-width="2.1"/>
+    </g>
+
+    <!-- Pure-vector pastel AI voice/chat bubble echoing Neuro's TTS stream -->
+    <g id="voice-bubble" stroke-linecap="round" stroke-linejoin="round">
+      <!-- White sticker outline -->
+      <path d="M-35 -25H35Q47 -25 47 -13V13Q47 25 35 25H-8L-26 37L-22 25H-35Q-47 25 -47 13V-13Q-47 -25 -35 -25Z" fill="#ffffff" stroke="#ffffff" stroke-width="13.5"/>
+      <!-- Bubble cream-white body -->
+      <path d="M-35 -25H35Q47 -25 47 -13V13Q47 25 35 25H-8L-26 37L-22 25H-35Q-47 25 -47 13V-13Q-47 -25 -35 -25Z" fill="#fffdf8"/>
+      <!-- Subtle pastel mint bottom edge shading -->
+      <path d="M-45 11Q-45 23 -33 23H33Q45 23 45 11V14Q45 25 35 25H-8L-26 37L-22 25H-35Q-47 25 -47 13Z" fill="#e5f7f1" opacity=".85"/>
+      <!-- Delicate warm-brown outline -->
+      <path d="M-35 -25H35Q47 -25 47 -13V13Q47 25 35 25H-8L-26 37L-22 25H-35Q-47 25 -47 13V-13Q-47 -25 -35 -25Z" fill="none" stroke="#6f5a55" stroke-width="2.4"/>
+      <!-- Playful animated-look pastel audio waveform bars -->
+      <rect x="-28" y="-6" width="8" height="12" rx="4" fill="#a890eb"/>
+      <rect x="-14" y="-14" width="8" height="28" rx="4" fill="#52c5b2"/>
+      <rect x="0" y="-9" width="8" height="18" rx="4" fill="#f07892"/>
+      <rect x="14" y="-13" width="8" height="26" rx="4" fill="#52c5b2"/>
+      <rect x="28" y="-5" width="8" height="10" rx="4" fill="#f7c45f"/>
+    </g>
+  </defs>
+
+  <!-- Main warm-cream background echoing Neuro's cardigan -->
+  <rect width="1920" height="1080" fill="#fdfbf5"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#e4f4ee"/>
+  <use href="#panel" fill="url(#neuro-grid)" stroke="#eef9f5" stroke-width="20"/>
+
+  <!-- Soft dashed flight & signal arcs clipped to the patterned area -->
+  <g clip-path="url(#sky)" fill="none" stroke-linecap="round">
+    <path d="M1022 142Q1145 78 1280 124" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="7 12" opacity=".86"/>
+    <path d="M1678 66Q1768 18 1835 92" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 11" opacity=".86"/>
+    <path d="M1748 258Q1836 226 1945 256" stroke="#8ad2c2" stroke-width="2.2" stroke-dasharray="4 11" opacity=".76"/>
+    <path d="M1752 444Q1838 416 1940 448" stroke="#ffffff" stroke-width="2.8" opacity=".62"/>
+  </g>
+
+  <!-- Left & right Neuro-themed decorations -->
+  <!-- Pastel mint stars -->
+  <g fill="#6cd1be" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1152 84) rotate(-8) scale(1.06)"/>
+    <use href="#spark" transform="translate(1866 248) rotate(8) scale(.92)"/>
+  </g>
+
+  <!-- Signature tiny pink X hair-clip accents -->
+  <use href="#x-pin" transform="translate(1248 118) rotate(12) scale(.86)"/>
+  <use href="#x-pin" transform="translate(1772 288) rotate(-14) scale(.78)"/>
+
+  <!-- White sparkles & soft dots -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(1210 74) scale(.52)"/>
+    <use href="#spark" transform="translate(1884 206) scale(.46)"/>
+    <use href="#spark" transform="translate(1776 80) scale(.56)"/>
+    <circle cx="1096" cy="158" r="6"/><circle cx="1272" cy="244" r="6.5"/>
+    <circle cx="1878" cy="406" r="5.5"/>
+  </g>
+
+  <!-- Left centerpiece (clear above Neuro's pointing arm): chibi Vedal turtle -->
+  <use href="#turtle" transform="translate(1168 214) rotate(-8) scale(1.08)"/>
+
+  <!-- Warm honey-gold & raspberry sparkles -->
+  <g fill="#ffd074" stroke="#ffffff" stroke-width="3.8" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1098 292) rotate(7) scale(.94)"/>
+    <use href="#spark" transform="translate(1868 468) scale(.92)"/>
+  </g>
+  <g fill="#f4849d" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1168 462) rotate(-10) scale(.72)"/>
+  </g>
+
+  <!-- Right top centerpiece: chibi Swarm bee -->
+  <use href="#bee" transform="translate(1826 146) rotate(8) scale(1.04)"/>
+
+  <!-- Right mid centerpiece: pastel AI voice waveform bubble -->
+  <use href="#voice-bubble" transform="translate(1824 342) rotate(7) scale(.96)"/>
+
+  <!-- White rounded data panel (illustration and text are composited at runtime) -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#cbe7dd"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="#ffffff"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#eef9f5"/>
+
+  <!-- Dividers and user icon -->
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#d9ece5"/>
+    <g transform="translate(586 82)" stroke="#889b96" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+
+  <!-- Metric icons in Neuro's signature teal-mint -->
+  <g stroke="#2ca591" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#cef3ea"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

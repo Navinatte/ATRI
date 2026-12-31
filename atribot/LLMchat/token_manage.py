@@ -1,6 +1,9 @@
+import asyncio
 import traceback
 from logging import Logger
 from typing import Optional
+
+from asyncpg.exceptions import UndefinedColumnError
 
 from atribot.core.db.async_postgresql import AsyncPostgreSQL
 from atribot.core.service_container import container
@@ -12,6 +15,30 @@ class TokenManager:
     def __init__(self):
         self.log: Logger = container.get_by_type(Logger).getChild("Token")
         self.db:AsyncPostgreSQL = container.get("database")
+        self._has_cache_column: bool | None = None
+        self._cache_column_lock = asyncio.Lock()
+
+    async def _has_cache(self) -> bool:
+        """确保 token_statistics.cached_tokens 列可用（自动补充一次，旧库失败则回退）。"""
+        if self._has_cache_column is not None:
+            return self._has_cache_column
+        async with self._cache_column_lock:
+            if self._has_cache_column is not None:
+                return self._has_cache_column
+            try:
+                async with self.db as db:
+                    await db.execute_with_pool(
+                        "ALTER TABLE token_statistics ADD COLUMN IF NOT EXISTS cached_tokens INT"
+                    )
+                self._has_cache_column = True
+            except Exception as e:
+                self._has_cache_column = False
+                self.log.warning(
+                    "token_statistics 缺少 cached_tokens 列且自动补充失败，"
+                    "缓存命中暂不统计；请手动执行 "
+                    "docker/db/migrations/2026-12-30_add_token_cache.sql: %s", e
+                )
+            return self._has_cache_column
 
     async def record_token_usage(
         self,
@@ -20,19 +47,48 @@ class TokenManager:
         prompt_tokens: int,
         completion_tokens: int,
         total_tokens: int,
-        model_name: str
+        model_name: str,
+        cached_tokens: Optional[int] = None
     ) -> bool:
-        """记录 Token 使用量统计"""
+        """记录 Token 使用量统计
+
+        cached_tokens 为本次请求命中的提示词缓存 token 数，None 表示未上报。
+        """
+        has_cache = await self._has_cache()
         try:
             async with self.db as db:
-                await db.execute_with_pool(
-                    """
-                    INSERT INTO token_statistics (user_id, group_id, model, prompt_tokens, completion_tokens, total_tokens)
-                    VALUES ($1, $2, $3, $4, $5, $6)
-                    """,
-                    (user_id, group_id, model_name, prompt_tokens, completion_tokens, total_tokens)
-                )
+                if has_cache:
+                    await db.execute_with_pool(
+                        """
+                        INSERT INTO token_statistics (user_id, group_id, model, prompt_tokens, completion_tokens, total_tokens, cached_tokens)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7)
+                        """,
+                        (user_id, group_id, model_name, prompt_tokens, completion_tokens, total_tokens, cached_tokens)
+                    )
+                else:
+                    await db.execute_with_pool(
+                        """
+                        INSERT INTO token_statistics (user_id, group_id, model, prompt_tokens, completion_tokens, total_tokens)
+                        VALUES ($1, $2, $3, $4, $5, $6)
+                        """,
+                        (user_id, group_id, model_name, prompt_tokens, completion_tokens, total_tokens)
+                    )
             return True
+        except UndefinedColumnError:
+            self._has_cache_column = False
+            try:
+                async with self.db as db:
+                    await db.execute_with_pool(
+                        """
+                        INSERT INTO token_statistics (user_id, group_id, model, prompt_tokens, completion_tokens, total_tokens)
+                        VALUES ($1, $2, $3, $4, $5, $6)
+                        """,
+                        (user_id, group_id, model_name, prompt_tokens, completion_tokens, total_tokens)
+                    )
+                return True
+            except Exception as e:
+                self.log.error(f"记录 token 消耗统计失败: {e}\n{traceback.format_exc()}")
+                return False
         except Exception as e:
             self.log.error(f"记录 token 消耗统计失败: {e}\n{traceback.format_exc()}")
             return False
@@ -40,7 +96,14 @@ class TokenManager:
     async def get_token_statistics(self, user_id: Optional[int] = None, group_id: Optional[int] = None) -> dict:
         """获取 Token 使用量统计"""
         try:
-            query = "SELECT SUM(prompt_tokens) as prompt_tokens, SUM(completion_tokens) as completion_tokens, SUM(total_tokens) as total_tokens FROM token_statistics WHERE 1=1"
+            has_cache = await self._has_cache()
+            query = (
+                "SELECT SUM(prompt_tokens) as prompt_tokens, "
+                "SUM(completion_tokens) as completion_tokens, "
+                "SUM(total_tokens) as total_tokens"
+                + (", COALESCE(SUM(cached_tokens), 0) as cached_tokens" if has_cache else "")
+                + " FROM token_statistics WHERE 1=1"
+            )
             params = []
             if user_id is not None:
                 params.append(user_id)
@@ -54,16 +117,28 @@ class TokenManager:
             return {
                 "prompt_tokens": row["prompt_tokens"] if row and row["prompt_tokens"] else 0,
                 "completion_tokens": row["completion_tokens"] if row and row["completion_tokens"] else 0,
-                "total_tokens": row["total_tokens"] if row and row["total_tokens"] else 0
+                "total_tokens": row["total_tokens"] if row and row["total_tokens"] else 0,
+                "cached_tokens": row["cached_tokens"] if row and has_cache and row["cached_tokens"] else 0
             }
         except Exception as e:
             self.log.error(f"获取 token 消耗统计失败: {e}\n{traceback.format_exc()}")
-            return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+            return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cached_tokens": 0}
 
     async def get_period_token_statistics(self, user_id: Optional[int] = None, group_id: Optional[int] = None, days: int = 30) -> dict:
-        """获取指定时间范围内的 Token 使用量统计"""
+        """获取指定时间范围内的 Token 使用量统计（含缓存命中）"""
         try:
-            query = "SELECT SUM(prompt_tokens) as prompt_tokens, SUM(completion_tokens) as completion_tokens, SUM(total_tokens) as total_tokens FROM token_statistics WHERE created_at >= NOW() - $1 * interval '1 day'"
+            has_cache = await self._has_cache()
+            query = (
+                "SELECT SUM(prompt_tokens) as prompt_tokens, "
+                "SUM(completion_tokens) as completion_tokens, "
+                "SUM(total_tokens) as total_tokens"
+                + (
+                    ", COALESCE(SUM(cached_tokens), 0) as cached_tokens, "
+                    "COALESCE(SUM(prompt_tokens) FILTER (WHERE cached_tokens IS NOT NULL), 0) as cache_prompt_tokens"
+                    if has_cache else ""
+                )
+                + " FROM token_statistics WHERE created_at >= NOW() - $1 * interval '1 day'"
+            )
             params = [days]
             if user_id is not None:
                 params.append(user_id)
@@ -78,11 +153,13 @@ class TokenManager:
             return {
                 "prompt_tokens": row["prompt_tokens"] if row and row["prompt_tokens"] else 0,
                 "completion_tokens": row["completion_tokens"] if row and row["completion_tokens"] else 0,
-                "total_tokens": row["total_tokens"] if row and row["total_tokens"] else 0
+                "total_tokens": row["total_tokens"] if row and row["total_tokens"] else 0,
+                "cached_tokens": row["cached_tokens"] if row and has_cache and row["cached_tokens"] else 0,
+                "cache_prompt_tokens": row["cache_prompt_tokens"] if row and has_cache and row["cache_prompt_tokens"] else 0
             }
         except Exception as e:
             self.log.error(f"获取时期 token 消耗统计失败: {e}\n{traceback.format_exc()}")
-            return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+            return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cached_tokens": 0, "cache_prompt_tokens": 0}
 
     async def get_daily_token_breakdown(self, user_id: Optional[int] = None, group_id: Optional[int] = None, days: int = 7) -> list:
         """获取最近N天按天的消耗明细"""
@@ -110,12 +187,18 @@ class TokenManager:
             return []
 
     async def get_model_token_breakdown(self, user_id: Optional[int] = None, group_id: Optional[int] = None, days: int = 7) -> list:
-        """获取最近N天按模型的消耗明细"""
+        """获取最近N天按模型的消耗明细（含输入/输出/缓存命中）"""
         try:
+            has_cache = await self._has_cache()
             query = """
-            SELECT model, SUM(total_tokens) as model_total
-            FROM token_statistics 
-            WHERE created_at >= CURRENT_DATE - $1 * interval '1 day'
+            SELECT model,
+                   SUM(prompt_tokens) as prompt_tokens,
+                   SUM(completion_tokens) as completion_tokens,
+                   SUM(total_tokens) as model_total""" + (""",
+                   COALESCE(SUM(cached_tokens), 0) as cached_tokens,
+                   COALESCE(SUM(prompt_tokens) FILTER (WHERE cached_tokens IS NOT NULL), 0) as cache_prompt_tokens""" if has_cache else "") + """
+            FROM token_statistics
+            WHERE created_at >= NOW() - $1 * interval '1 day'
             """
             params = [days]
             if user_id is not None:
@@ -124,7 +207,7 @@ class TokenManager:
             if group_id is not None:
                 params.append(group_id)
                 query += f" AND group_id = ${len(params)}"
-            
+
             query += " GROUP BY model ORDER BY SUM(total_tokens) DESC"
             async with self.db as db:
                 rows = await db.execute_with_pool(query, tuple(params), fetch_type="all")

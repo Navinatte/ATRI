@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+
+    <!-- Summer layered ocean-wave stripes pattern (inspired directly by rolling sea waves!) -->
+    <pattern id="ocean-waves" width="220" height="128" patternUnits="userSpaceOnUse" patternTransform="translate(1100 40) rotate(-9)">
+      <rect width="220" height="128" fill="#daf4fb"/>
+      <!-- Rolling translucent aqua wave band 1 -->
+      <path d="M0 30Q55 8 110 30T220 30V64Q165 42 110 64T0 64Z" fill="#c3eaf8" opacity=".78"/>
+      <!-- Rolling deeper sky-cyan wave band 2 -->
+      <path d="M0 94Q55 72 110 94T220 94V128Q165 106 110 128T0 128Z" fill="#cdeefa" opacity=".72"/>
+      <!-- Crisp white sea-foam crest lines along the wave ridges -->
+      <g fill="none" stroke="#ffffff" stroke-linecap="round">
+        <path d="M0 30Q55 8 110 30T220 30" stroke-width="3" opacity=".88"/>
+        <path d="M0 94Q55 72 110 94T220 94" stroke-width="2.4" opacity=".82"/>
+        <path d="M0 64Q55 42 110 64T220 64" stroke-width="1.6" stroke-dasharray="10 14" opacity=".78"/>
+      </g>
+      <!-- Subtle shimmering blue wave trough accents -->
+      <path d="M0 14Q55 -8 110 14T220 14" fill="none" stroke="#9ad7f0" stroke-width="1.4" stroke-dasharray="5 12" opacity=".68"/>
+      <path d="M0 78Q55 56 110 78T220 78" fill="none" stroke="#9ad7f0" stroke-width="1.4" stroke-dasharray="5 12" opacity=".68"/>
+      <!-- Tiny sunlit foam bubbles -->
+      <circle cx="55" cy="40" r="3" fill="#ffffff" opacity=".86"/>
+      <circle cx="165" cy="104" r="2.6" fill="#ffffff" opacity=".82"/>
+    </pattern>
+
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+
+    <!-- Translucent sea bubble -->
+    <g id="bubble">
+      <circle r="18" fill="#f0fbff" fill-opacity=".72" stroke="#ffffff" stroke-width="4"/>
+      <circle r="16.5" fill="none" stroke="#7bcbe8" stroke-width="2" opacity=".85"/>
+      <path d="M-9 -7A11 11 0 0 1 2 -11" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="7" cy="7" r="2.2" fill="#ffffff" opacity=".92"/>
+    </g>
+
+    <!-- Pure-vector chibi pastel beach ball (Hoshino's sky-blue, sakura-pink & sun-gold) -->
+    <g id="beach-ball" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <circle cx="0" cy="0" r="33" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+      <clipPath id="ball-clip"><circle cx="0" cy="0" r="32.5"/></clipPath>
+      <g clip-path="url(#ball-clip)">
+        <!-- Base white panels -->
+        <circle cx="0" cy="0" r="33" fill="#ffffff"/>
+        <!-- 3 alternating colored gores sharing exact meridian curves with the 6 seams -->
+        <!-- Left sakura-pink panel (s5 -> s0) -->
+        <path d="M-5 -6Q-22 10 -34.6 20A40 40 0 0 1 -34.6 -20Q-20 -14 -5 -6Z" fill="#ffb8d0"/>
+        <!-- Top-right summer ocean-blue panel (s1 -> s2) -->
+        <path d="M-5 -6Q-4 -23 0 -40A40 40 0 0 1 34.6 -20Q16 -18 -5 -6Z" fill="#7ecbf5"/>
+        <!-- Bottom-right desert-gold panel (s3 -> s4) -->
+        <path d="M-5 -6Q20 4 34.6 20A40 40 0 0 1 0 40Q4 19 -5 -6Z" fill="#ffe08a"/>
+        <!-- Soft lower-right spherical cel shading -->
+        <path d="M-28 16C-18 30 0 36 17 30C29 25 36 12 34 -6C28 13 15 24 -3 25C-15 26 -23 22 -28 16Z" fill="#7d9cb8" opacity=".24"/>
+        <!-- 6 exact meridian seam lines -->
+        <g fill="none" stroke="#785c63" stroke-width="1.9" opacity=".78">
+          <path d="M-5 -6Q-20 -14 -34.6 -20"/>
+          <path d="M-5 -6Q-4 -23 0 -40"/>
+          <path d="M-5 -6Q16 -18 34.6 -20"/>
+          <path d="M-5 -6Q20 4 34.6 20"/>
+          <path d="M-5 -6Q4 19 0 40"/>
+          <path d="M-5 -6Q-22 10 -34.6 20"/>
+        </g>
+        <!-- Center button cap -->
+        <circle cx="-5" cy="-6" r="6.4" fill="#ffffff" stroke="#785c63" stroke-width="2.1"/>
+        <!-- Glossy beach ball shine -->
+        <ellipse cx="-15" cy="-16" rx="7" ry="3.8" transform="rotate(-38 -15 -16)" fill="#ffffff" opacity=".88"/>
+      </g>
+      <circle cx="0" cy="0" r="32.5" fill="none" stroke="#785c63" stroke-width="2.4"/>
+    </g>
+
+    <!-- Pure-vector chibi summer iced lemon-soda drink with bent straw -->
+    <g id="soda-shape">
+      <!-- Bent straw -->
+      <path d="M8 -22L16 -48L32 -52L34 -44L22 -41L15 -20Z"/>
+      <!-- Lemon wheel slice perched on rim -->
+      <circle cx="-22" cy="-22" r="15"/>
+      <!-- Tapered glass cup -->
+      <path d="M-28 -22H28L21 32Q20 39 12 39H-12Q-20 39 -21 32Z"/>
+    </g>
+
+    <g id="summer-soda" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#soda-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Lemon slice behind rim -->
+      <g transform="translate(-22 -22)">
+        <circle r="14.5" fill="#ffe17d" stroke="#785c63" stroke-width="2.2"/>
+        <circle r="10.5" fill="#fff6cc"/>
+        <g stroke="#f4c752" stroke-width="1.6">
+          <path d="M0 -9V9M-9 0H9M-6 -6L6 6M6 -6L-6 6"/>
+        </g>
+      </g>
+
+      <!-- Striped sakura-pink & white bent straw -->
+      <path d="M7 -18L16 -48L32 -52L34 -44L21 -41L14 -18Z" fill="#ffb3cd" stroke="#785c63" stroke-width="2.2"/>
+      <path d="M12 -32L18 -30M15 -42L21 -40M24 -49L26 -43" stroke="#ffffff" stroke-width="2.6"/>
+
+      <!-- Glass cup body & turquoise-sky soda liquid -->
+      <clipPath id="soda-clip"><path d="M-26 -20H26L19.5 31Q18.5 37.5 11.5 37.5H-11.5Q-18.5 37.5 -19.5 31Z"/></clipPath>
+      <path d="M-27 -21H27L20.5 31Q19.5 38.5 12 38.5H-12Q-19.5 38.5 -20.5 31Z" fill="#f3fbff"/>
+      <g clip-path="url(#soda-clip)">
+        <!-- Layered icy blue summer soda -->
+        <path d="M-28 -7Q-12 -11 0 -7T28 -7V40H-28Z" fill="#89dcf7"/>
+        <path d="M-28 11Q-10 7 0 11T28 11V40H-28Z" fill="#68b9f0" opacity=".78"/>
+        <!-- Cute translucent ice cubes -->
+        <rect x="-15" y="-2" width="13" height="13" rx="3.2" transform="rotate(-14 -8 4)" fill="#e8fbff" fill-opacity=".85" stroke="#ffffff" stroke-width="1.6"/>
+        <rect x="2" y="3" width="12" height="12" rx="3" transform="rotate(16 8 9)" fill="#e8fbff" fill-opacity=".8" stroke="#ffffff" stroke-width="1.6"/>
+        <!-- Fizzy rising soda bubbles -->
+        <circle cx="-10" cy="24" r="2.6" fill="#ffffff" opacity=".88"/>
+        <circle cx="4" cy="28" r="2" fill="#ffffff" opacity=".86"/>
+        <circle cx="11" cy="21" r="2.4" fill="#ffffff" opacity=".88"/>
+        <!-- Glass vertical gloss -->
+        <path d="M-19 -14L-14 28" stroke="#ffffff" stroke-width="4.2" opacity=".72"/>
+      </g>
+      <!-- Glass rim & outline -->
+      <path d="M-27 -21H27L20.5 31Q19.5 38.5 12 38.5H-12Q-19.5 38.5 -20.5 31Z" fill="none" stroke="#785c63" stroke-width="2.3"/>
+      <ellipse cx="0" cy="-21" rx="27" ry="4.8" fill="#ffffff" fill-opacity=".75" stroke="#785c63" stroke-width="2.2"/>
+    </g>
+
+    <!-- Pure-vector chibi plump desert-gold starfish (echoing "Hoshi" & golden eye) -->
+    <path id="starfish-path" d="M0 -30C4 -29 8 -14 11 -11C15 -10 29 -10 30 -5C31 -1 19 8 17 12C17 16 21 29 17 31C13 33 4 23 0 23C-4 23 -13 33 -17 31C-21 29 -17 16 -17 12C-19 8 -31 -1 -30 -5C-29 -10 -15 -10 -11 -11C-8 -14 -4 -29 0 -30Z"/>
+    <g id="starfish" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#starfish-path" fill="#ffffff" stroke="#ffffff" stroke-width="13.5"/>
+      <use href="#starfish-path" fill="#ffd97d" stroke="none"/>
+      <!-- Soft warm-gold cel shading -->
+      <path d="M17 12C19 8 31 -1 30 -5C20 4 10 12 -4 14C-12 15 -17 12 -19 10C-18 16 -21 29 -17 31C-13 33 -4 23 0 23C4 23 13 33 17 31C21 29 17 16 17 12Z" fill="#f0b44c" opacity=".68"/>
+      <!-- Cute starfish textured dots -->
+      <g fill="#fff6d6" opacity=".92">
+        <circle cx="0" cy="2" r="3"/>
+        <circle cx="0" cy="-10" r="2.2"/>
+        <circle cx="11" cy="-2" r="2.1"/>
+        <circle cx="-11" cy="-2" r="2.1"/>
+        <circle cx="7" cy="11" r="2.1"/>
+        <circle cx="-7" cy="11" r="2.1"/>
+      </g>
+      <use href="#starfish-path" fill="none" stroke="#7d5c50" stroke-width="2.3"/>
+    </g>
+  </defs>
+
+  <!-- Crisp summer-soda icy white main background -->
+  <rect width="1920" height="1080" fill="#f4fcfe"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#e0f4fb"/>
+  <use href="#panel" fill="url(#ocean-waves)" stroke="#ebf9fd" stroke-width="20"/>
+
+  <!-- Extra sweeping sea-foam curves clipped to the wave panel -->
+  <g clip-path="url(#sky)" fill="none" stroke-linecap="round">
+    <path d="M1010 156Q1140 104 1278 152" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="7 12" opacity=".88"/>
+    <path d="M1635 84Q1775 34 1945 92" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="7 12" opacity=".86"/>
+    <path d="M1685 266Q1810 226 1955 268" stroke="#7ec9e8" stroke-width="2.2" stroke-dasharray="4 11" opacity=".76"/>
+  </g>
+
+  <!-- Left & right Swimsuit Hoshino seaside decorations -->
+  <!-- Sakura-pink & ocean-cyan sparkles -->
+  <g fill="#f998bc" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1178 96) rotate(-8) scale(1.06)"/>
+    <use href="#spark" transform="translate(1866 232) rotate(8) scale(.92)"/>
+  </g>
+  <g fill="#6dcbf2" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1708 122) rotate(10) scale(.86)"/>
+    <use href="#spark" transform="translate(1118 334) rotate(-8) scale(.76)"/>
+  </g>
+  <g fill="#ffd46e" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1864 468) scale(.92)"/>
+    <use href="#spark" transform="translate(1766 244) rotate(6) scale(.64)"/>
+  </g>
+
+  <!-- White sparkles & tiny sea bubbles -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(1224 134) scale(.56)"/>
+    <use href="#spark" transform="translate(1882 192) scale(.46)"/>
+    <use href="#spark" transform="translate(1742 74) scale(.54)"/>
+    <circle cx="1096" cy="172" r="6"/><circle cx="1220" cy="306" r="5.5"/>
+    <circle cx="1878" cy="382" r="5.5"/>
+  </g>
+  <use href="#bubble" transform="translate(1118 134) scale(.78)"/>
+  <use href="#bubble" transform="translate(1736 186) scale(.62)"/>
+  <use href="#bubble" transform="translate(1878 88) scale(.45)"/>
+
+  <!-- Left centerpiece (clear above Hoshino's pointing hand): pastel beach ball -->
+  <use href="#beach-ball" transform="translate(1152 240) rotate(-14) scale(1.02)"/>
+
+  <!-- Right top centerpiece (spacious sky zone): iced summer lemon soda -->
+  <use href="#summer-soda" transform="translate(1816 144) rotate(9) scale(1.02)"/>
+
+  <!-- Right mid centerpiece (clear above the whale tail): plump golden starfish -->
+  <use href="#starfish" transform="translate(1834 316) rotate(15) scale(.94)"/>
+
+  <!-- White rounded data panel (illustration and text are composited at runtime) -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#c3e3f2"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="#ffffff"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#edf8fd"/>
+
+  <!-- Dividers and user icon -->
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#d3e9f4"/>
+    <g transform="translate(586 82)" stroke="#7c9db3" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+
+  <!-- Metric icons in Hoshino's sunny ocean-cornflower blue -->
+  <g stroke="#3d95de" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#d3effc"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <path id="spark" d="M0 -26C4 -8 6 -5 22 0C6 4 4 8 0 26C-4 8 -6 4 -22 0C-6 -5 -4 -8 0 -26Z"/>
+
+    <!-- Fresh salmon coral gradient for Luoling's beloved salmon nigiri sushi -->
+    <linearGradient id="salmon-grad" x1="-30" y1="-16" x2="28" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffaa82"/>
+      <stop offset="55%" stop-color="#f78464"/>
+      <stop offset="100%" stop-color="#e86c52"/>
+    </linearGradient>
+
+    <!-- Warm dusty rose-cocoa argyle diamond pattern (harmonized directly to Luoling's hair #dfbfbf / #e3c2c0!) -->
+    <pattern id="luoling-argyle" width="128" height="176" patternUnits="userSpaceOnUse" patternTransform="translate(1030 14)">
+      <rect width="128" height="176" fill="#eedad8"/>
+      <!-- Alternating creamy milk-tea blush & dusty cocoa-rose argyle diamonds -->
+      <polygon points="64,0 128,88 64,176 0,88" fill="#f7ebea" opacity=".78"/>
+      <polygon points="0,0 64,88 0,176" fill="#e4c8c7" opacity=".52"/>
+      <polygon points="128,0 128,176 64,88" fill="#e4c8c7" opacity=".52"/>
+      <!-- Delicate argyle crossed diagonal stitch lines -->
+      <g fill="none" stroke-linecap="round">
+        <path d="M0 0L128 176M128 0L0 176" stroke="#ffffff" stroke-width="2" stroke-dasharray="7 10" opacity=".82"/>
+        <path d="M64 0L128 88L64 176L0 88Z" stroke="#bd9c9e" stroke-width="1.5" stroke-dasharray="5 9" opacity=".62"/>
+      </g>
+      <!-- Tiny aqua-gem diamond glints at argyle crossings (echoing Luoling's collar jewel & beads) -->
+      <g fill="#74c3dc" opacity=".68">
+        <path d="M64 81L69 88L64 95L59 88Z"/>
+        <path d="M0 -7L5 0L0 7L-5 0Z"/>
+        <path d="M128 -7L133 0L128 7L123 0Z"/>
+        <path d="M0 169L5 176L0 183L-5 176Z"/>
+        <path d="M128 169L133 176L128 183L123 176Z"/>
+      </g>
+      <circle cx="64" cy="0" r="2.6" fill="#ffffff" opacity=".86"/>
+      <circle cx="0" cy="88" r="2.6" fill="#ffffff" opacity=".86"/>
+      <circle cx="128" cy="88" r="2.6" fill="#ffffff" opacity=".86"/>
+    </pattern>
+
+    <path id="panel" d="M866 -10C1140 30 1001 306 1267 399Q1348 428 1338 491C1313 632 1138 686 619 680L-16 685V1100H1940V-10Z"/>
+    <clipPath id="sky"><use href="#panel"/></clipPath>
+
+    <!-- Pure-vector chibi Fresh Salmon Nigiri Sushi ("三文鱼经济学" — Luoling's universal currency!) -->
+    <g id="sushi-shape">
+      <!-- Rice pillow base -->
+      <path d="M-24 2C-25 14 -16 20 0 20C16 20 25 14 24 2Z"/>
+      <!-- Thick draped salmon slice -->
+      <path d="M-32 0C-30 -14 -14 -20 0 -19C15 -18 30 -11 32 1C32 7 25 10 17 8C7 6 -7 6 -18 8C-26 9 -32 6 -32 0Z"/>
+    </g>
+
+    <g id="salmon-sushi" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#sushi-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Snowy-white oval rice pillow (shari) -->
+      <path d="M-23.5 2C-24.5 13.5 -15.5 19.5 0 19.5C15.5 19.5 24.5 13.5 23.5 2Z" fill="#ffffff" stroke="#614f5f" stroke-width="2.2"/>
+      <!-- Soft underside rice shading -->
+      <path d="M-21 10C-16 17 -6 19 6 18.5C15 18 21 14 22.5 9C16 14 6 15.5 -6 15C-14 14.5 -18.5 12.5 -21 10Z" fill="#dfe2ef" opacity=".78"/>
+      <!-- Subtle rice-grain dots -->
+      <g fill="#c9cde0" opacity=".75">
+        <ellipse cx="-14" cy="11.5" rx="2.4" ry="1.3" transform="rotate(-12 -14 11.5)"/>
+        <ellipse cx="14" cy="11.5" rx="2.4" ry="1.3" transform="rotate(12 14 11.5)"/>
+      </g>
+
+      <!-- Plump fresh coral-orange salmon slice (neta) -->
+      <clipPath id="salmon-clip">
+        <path d="M-31.5 0C-29.5 -13.5 -14 -19.5 0 -18.5C15 -17.5 29.5 -10.5 31.5 1C31.5 6.8 24.5 9.5 16.5 7.5C6.5 5.5 -6.5 5.5 -17.5 7.5C-25.5 8.8 -31.5 5.8 -31.5 0Z"/>
+      </clipPath>
+      <path d="M-31.5 0C-29.5 -13.5 -14 -19.5 0 -18.5C15 -17.5 29.5 -10.5 31.5 1C31.5 6.8 24.5 9.5 16.5 7.5C6.5 5.5 -6.5 5.5 -17.5 7.5C-25.5 8.8 -31.5 5.8 -31.5 0Z" fill="url(#salmon-grad)"/>
+      <g clip-path="url(#salmon-clip)">
+        <!-- Classic curved creamy-white fatty salmon marbling stripes -->
+        <g fill="none" stroke="#fff2e8" stroke-width="2.9" opacity=".88">
+          <path d="M-24 -12C-20 -4 -17 2 -16 9"/>
+          <path d="M-12 -19C-9 -9 -6 -1 -5 8"/>
+          <path d="M10 -18C12 -9 14 -1 15 9"/>
+          <path d="M21 -12C23 -5 24 2 25 9"/>
+        </g>
+        <!-- Soft lower coral cel shading -->
+        <path d="M-32 2C-20 8 18 8 32 2V11H-32Z" fill="#d4553f" opacity=".28"/>
+        <!-- Glossy fresh sashimi highlight -->
+        <ellipse cx="-14" cy="-10.5" rx="7.2" ry="2.6" transform="rotate(-18 -14 -10.5)" fill="#ffffff" opacity=".82"/>
+        <ellipse cx="14" cy="-9.5" rx="5.5" ry="2.1" transform="rotate(14 14 -9.5)" fill="#ffffff" opacity=".72"/>
+      </g>
+      <path d="M-31.5 0C-29.5 -13.5 -14 -19.5 0 -18.5C15 -17.5 29.5 -10.5 31.5 1C31.5 6.8 24.5 9.5 16.5 7.5C6.5 5.5 -6.5 5.5 -17.5 7.5C-25.5 8.8 -31.5 5.8 -31.5 0Z" fill="none" stroke="#614f5f" stroke-width="2.3"/>
+
+      <!-- Crisp dark-slate nori seaweed wrap belt (matching Luoling's dark navy ribbons) -->
+      <path d="M-6.2 -18.6H6.2L6.8 19.3Q0 20.2 -6.8 19.3Z" fill="#4f5269" stroke="#614f5f" stroke-width="2.1"/>
+      <path d="M-2.2 -16V16.5" stroke="#6a6e8a" stroke-width="2" opacity=".7"/>
+    </g>
+
+    <!-- Pure-vector chibi Aristocratic Catgirl Grudge Notebook ("小本本") -->
+    <g id="notebook-shape">
+      <!-- Bookmark ribbon peeking at bottom -->
+      <path d="M6 24V38L11.5 33.5L17 38V24Z"/>
+      <!-- Hardcover book body -->
+      <rect x="-24" y="-29" width="48" height="56" rx="6"/>
+    </g>
+
+    <g id="grudge-notebook" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#notebook-shape" fill="#ffffff" stroke="#ffffff" stroke-width="14"/>
+
+      <!-- Crimson-rose bookmark ribbon peeking out bottom -->
+      <path d="M6.5 22V36.5L11.5 32.5L16.5 36.5V22Z" fill="#ea788b" stroke="#614f5f" stroke-width="2"/>
+
+      <!-- Cream page edges peeking along bottom -->
+      <rect x="-22" y="-27" width="45" height="54" rx="5.5" fill="#fffaf2" stroke="#614f5f" stroke-width="2.2"/>
+      <path d="M-19 22.5H20" stroke="#dfd4c8" stroke-width="1.8"/>
+
+      <!-- Twilight-indigo aristocratic hardcover front -->
+      <path d="M-23 -28H19Q23 -28 23 -24V18Q23 21 19 21H-23Z" fill="#7d89bc" stroke="#614f5f" stroke-width="2.2"/>
+      <!-- Darker navy book spine strip on left -->
+      <path d="M-23 -28H-14V21H-23Q-24.5 21 -24.5 18V-25Q-24.5 -28 -23 -28Z" fill="#565e87" stroke="#614f5f" stroke-width="2.2"/>
+      <!-- Cream-gold embossed corner frame accent -->
+      <path d="M-9 -22H17V15H-9Z" fill="none" stroke="#dbe2f7" stroke-width="1.6" opacity=".68"/>
+
+      <!-- Cute pastel dusty-rose cat-paw seal stamped on the cover -->
+      <g fill="#f5ccd7" stroke="#614f5f" stroke-width="1.6">
+        <path d="M4 -3C0 -3 -3.5 0.5 -2.5 4.2C-1.6 7.2 1.5 7 4 6.2C6.5 7 9.6 7.2 10.5 4.2C11.5 0.5 8 -3 4 -3Z"/>
+        <circle cx="-2.5" cy="-7" r="2.7"/>
+        <circle cx="4" cy="-9.5" r="2.8"/>
+        <circle cx="10.5" cy="-7" r="2.7"/>
+      </g>
+      <!-- Tiny turquoise-aqua jewel clasp dot on right edge -->
+      <rect x="16.5" y="-6.5" width="8.5" height="9" rx="2.8" fill="#7ad1e6" stroke="#614f5f" stroke-width="1.9"/>
+      <circle cx="20.2" cy="-2.8" r="1.4" fill="#ffffff" opacity=".9"/>
+    </g>
+
+    <!-- Pure-vector chibi glossy tsundere anger pop mark ("💢" — "我根本就没炸毛！💢") -->
+    <g id="pop-shape">
+      <path d="M-19 -6C-11 -6 -6 -11 -6 -19C-6 -22 -11 -22 -11 -19C-11 -14 -14 -11 -19 -11C-22 -11 -22 -6 -19 -6Z"/>
+      <path d="M19 -6C11 -6 6 -11 6 -19C6 -22 11 -22 11 -19C11 -14 14 -11 19 -11C22 -11 22 -6 19 -6Z"/>
+      <path d="M-19 6C-11 6 -6 11 -6 19C-6 22 -11 22 -11 19C-11 14 -14 11 -19 11C-22 11 -22 6 -19 6Z"/>
+      <path d="M19 6C11 6 6 11 6 19C6 22 11 22 11 19C11 14 14 11 19 11C22 11 22 6 19 6Z"/>
+    </g>
+
+    <g id="tsundere-mark" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clean white sticker outline -->
+      <use href="#pop-shape" fill="#ffffff" stroke="#ffffff" stroke-width="13.5"/>
+      <!-- Plump strawberry-coral 4-corner pop arcs -->
+      <use href="#pop-shape" fill="#f27082" stroke="#614f5f" stroke-width="2.2"/>
+      <!-- Cute glossy highlights on upper arcs -->
+      <g fill="#ffffff" opacity=".88">
+        <circle cx="-11.5" cy="-11.5" r="2.1"/>
+        <circle cx="11.5" cy="-11.5" r="2.1"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- Crisp rosy milk-tea ivory main background & soft hair-tone dusty-rose lower wave -->
+  <rect width="1920" height="1080" fill="#fcf8f8"/>
+  <path d="M0 615C440 681 980 470 1320 549S1920 560 1920 560V1080H0Z" fill="#f3e5e5"/>
+  <use href="#panel" fill="url(#luoling-argyle)" stroke="#f6ecec" stroke-width="20"/>
+
+  <!-- Delicate sweeping silk-ribbon curve accents clipped inside the argyle panel -->
+  <g clip-path="url(#sky)" fill="none" stroke-linecap="round">
+    <path d="M1015 112Q1145 64 1272 108" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="7 12" opacity=".86"/>
+    <path d="M1672 58Q1798 18 1945 72" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 12" opacity=".84"/>
+    <path d="M1730 218Q1836 184 1952 224" stroke="#8ab8d4" stroke-width="2.2" stroke-dasharray="4 11" opacity=".7"/>
+  </g>
+
+  <!-- Left & right Luoling tsundere catgirl sparkles -->
+  <!-- Dusty rose-mauve, turquoise-aqua gem & warm gold sparkles -->
+  <g fill="#d67f9b" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1152 100) rotate(-8) scale(1.02)"/>
+    <use href="#spark" transform="translate(1876 184) rotate(8) scale(.86)"/>
+  </g>
+  <g fill="#69c2db" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1724 68) rotate(10) scale(.88)"/>
+    <use href="#spark" transform="translate(1110 264) rotate(-8) scale(.76)"/>
+    <use href="#spark" transform="translate(1874 396) rotate(6) scale(.72)"/>
+  </g>
+  <g fill="#ffd475" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#spark" transform="translate(1284 222) scale(.64)"/>
+    <use href="#spark" transform="translate(1878 474) scale(.86)"/>
+  </g>
+
+  <!-- White sparkles & pearl dots -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(1204 120) scale(.52)"/>
+    <use href="#spark" transform="translate(1766 44) scale(.52)"/>
+    <use href="#spark" transform="translate(1772 214) scale(.46)"/>
+    <circle cx="1096" cy="174" r="5.5"/>
+    <circle cx="1266" cy="140" r="4.8"/>
+    <circle cx="1878" cy="64" r="4.8"/>
+    <circle cx="1776" cy="364" r="4.5"/>
+  </g>
+
+  <!-- Left centerpiece (above fluffy swishing cat tail): fresh salmon nigiri sushi -->
+  <use href="#salmon-sushi" transform="translate(1186 186) rotate(-12) scale(1.06)"/>
+
+  <!-- Upper-right accent (popping right beside folded ear): glossy tsundere pop mark "💢" -->
+  <use href="#tsundere-mark" transform="translate(1826 102) rotate(12) scale(.98)"/>
+
+  <!-- Mid-right centerpiece (spacious pocket below folded ear bow): aristocratic cat-paw grudge notebook ("小本本") -->
+  <use href="#grudge-notebook" transform="translate(1834 282) rotate(9) scale(1.04)"/>
+
+  <!-- White rounded data panel (illustration and text are composited at runtime) -->
+  <rect x="54" y="557" rx="50" width="1812" height="481" fill="#e0d0d0"/>
+  <rect x="54" y="548" rx="50" width="1812" height="481" fill="#ffffff"/>
+  <rect x="512" y="602" rx="22" width="1302" height="74" fill="#f8f1f1"/>
+
+  <!-- Dividers and user icon -->
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M552 85v30M509 408v78M838 408v78" stroke="#eadcdc"/>
+    <g transform="translate(586 82)" stroke="#8f7a81" stroke-width="3.2">
+      <circle cx="18" cy="11" r="7.5"/><path d="M4 32C4 18 32 18 32 32"/>
+    </g>
+  </g>
+
+  <!-- Metric icons in Luoling's dusty rose-cocoa (harmonized with her hair) -->
+  <g stroke="#a65b67" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <g transform="translate(100 185) scale(.95)">
+      <rect x="4" y="7" width="32" height="29" rx="6"/><path d="M12 3V11M28 3V11M5 16H35M13 25L18 29L27 21"/>
+    </g>
+    <path transform="translate(101 397)" d="M21 2L5 21H16L14 34L31 14H20Z" fill="#f8e1e4"/>
+    <path transform="translate(562 397)" d="M18 3V22M10 14L18 22L26 14M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+    <path transform="translate(891 397)" d="M18 22V3M10 11L18 3L26 11M4 22V27Q4 32 9 32H27Q32 32 32 27V22"/>
+  </g>
+</svg>

@@ -84,7 +84,7 @@ def test_rococo_hem_aligns_flush_with_panel_edge():
         assert image.getpixel((x, 552)) == white
 
 
-def test_atri_shared_across_standard_roles_with_seaside_frame_and_aligned_hands():
+def test_atri_shared_across_standard_roles_with_seaside_frame_and_aligned_hem():
     roles = ("亚托莉", "ATRI", "ATRI_English", "ATRI_heart", "ATRI_simplify", "ATRI_unstable")
     theme = get_theme("亚托莉")
     assert theme is not None and theme.portrait == "ATRI.png" and theme.frame == "ATRI-frame.png"
@@ -96,14 +96,12 @@ def test_atri_shared_across_standard_roles_with_seaside_frame_and_aligned_hands(
     image = _render(build_report({}, []), theme)
     assert image.getpixel((20, 20)) == ImageColor.getrgb("#f5fbff")
     assert ImageColor.getrgb("#2e8ead") in image.crop((95, 235, 320, 390)).get_flattened_data()
-    # The blouse hem aligns to the panel edge (y=548); the hands and neckerchief tip drape onto the white panel.
+    # The sailor blouse hem sits flush on the panel edge (y=548) while the pointing hand stays clear of left metrics.
     white = (255, 255, 255)
-    for x in (1450, 1530):
+    for x in (1420, 1520, 1620):
         assert image.getpixel((x, 545)) != white
         assert image.getpixel((x, 552)) == white
-    for x in (1360, 1490, 1615):
-        assert image.getpixel((x, 566)) != white
-        assert image.getpixel((x, 586)) == white
+    assert image.getpixel((1115, 330)) == ImageColor.getrgb("#f5fbff")
 
 
 def test_neuro_uses_its_own_frame_palette_and_aligned_hem():
